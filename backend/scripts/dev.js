@@ -3,10 +3,11 @@ const net = require('node:net');
 const path = require('node:path');
 const { spawn } = require('node:child_process');
 
-const rootDir = path.join(__dirname, '..');
-const serverEntry = path.join(rootDir, 'src', 'server.js');
-const watchDirectories = ['backend', 'frontend', 'src', 'public']
-  .map((directory) => path.join(rootDir, directory))
+const projectRoot = path.join(__dirname, '..', '..');
+const backendDir = path.join(projectRoot, 'backend');
+const serverEntry = path.join(backendDir, 'src', 'server.js');
+const watchDirectories = ['backend', 'frontend']
+  .map((directory) => path.join(projectRoot, directory))
   .filter((directory) => fs.existsSync(directory));
 
 let childProcess = null;
@@ -26,11 +27,16 @@ function delay(milliseconds) {
 }
 
 function isIgnorablePath(fileName = '') {
-  const normalized = String(fileName).replace(/\\/g, '/');
+  const normalized = String(fileName).replace(/\\/g, '/').replace(/^\.?\//, '');
 
   return (
     !normalized ||
+    normalized === 'backend/data' ||
+    normalized.startsWith('backend/data/') ||
     normalized.endsWith('.db') ||
+    normalized.endsWith('.db-journal') ||
+    normalized.endsWith('.db-wal') ||
+    normalized.endsWith('.db-shm') ||
     normalized.endsWith('.tmp') ||
     normalized.endsWith('.swp') ||
     normalized.endsWith('~')
@@ -72,7 +78,7 @@ function spawnServer() {
   const buildId = Date.now().toString();
 
   childProcess = spawn(process.execPath, [serverEntry], {
-    cwd: rootDir,
+    cwd: projectRoot,
     stdio: 'inherit',
     env: {
       ...process.env,
@@ -152,11 +158,12 @@ function scheduleRestart(reason) {
 function setupWatchers() {
   const watchers = watchDirectories.map((directory) => {
     const watcher = fs.watch(directory, { recursive: true }, (_eventType, fileName) => {
-      if (isIgnorablePath(fileName)) {
+      const relativePath = path.relative(projectRoot, path.join(directory, String(fileName)));
+
+      if (isIgnorablePath(relativePath)) {
         return;
       }
 
-      const relativePath = path.relative(rootDir, path.join(directory, String(fileName)));
       scheduleRestart(relativePath);
     });
 

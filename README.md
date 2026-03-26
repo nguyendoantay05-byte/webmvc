@@ -1,79 +1,60 @@
 # CinemaMini
 
-CinemaMini là bản MVP của hệ thống quản lý rạp chiếu phim nội bộ, giới hạn đúng phạm vi BTL:
+CinemaMini hiện đã được tách lại theo đúng kiểu:
 
-- `Admin`: đăng nhập, quản lý phim, phòng, ghế, lịch chiếu, staff, vé đã bán và thống kê cơ bản
-- `Staff`: đăng nhập, xem lịch chiếu, bán vé tại quầy, chọn ghế còn trống, tra cứu vé đã bán trong ngày
+- `backend/`
+- `frontend/`
+- `.gitignore`
+- `README.md`
 
-## Chức năng nổi bật
+## Cấu trúc chính
 
-- Chặn trùng lịch chiếu theo phòng, có tính thêm 15 phút dọn phòng
-- Hủy vé và hoàn ghế để có thể bán lại cho khách khác
-- In vé đơn giản để demo thao tác tại quầy
-- Lọc nâng cao cho lịch chiếu, vé đã bán và nhật ký hoạt động
-- Thống kê theo ngày, theo phim và theo nhân viên
-- Nhật ký hoạt động `activity_logs` để theo dõi các thao tác quan trọng
-
-## Stack
-
-- Backend: Node.js thuần (`http`, `node:sqlite`, `crypto`)
-- Database demo local: SQLite tự khởi tạo trong `data/cinema-mini.db`
-- Database để viết báo cáo / chuyển sang MySQL: `database/schema-mysql.sql`
-- Frontend: server-rendered HTML + CSS thuần
-
-## Cấu trúc thư mục
-
-- `backend/src`: logic server, database, utils
+- `backend/src`: server, database, utils
+- `backend/scripts`: script dev auto-reload
+- `backend/data`: file SQLite local
+- `backend/database`: schema MySQL để viết báo cáo
+- `backend/package.json`: script chạy backend
 - `frontend/src`: render HTML giao diện
-- `frontend/public`: CSS và tài nguyên giao diện
-- `src`: lớp tương thích để các lệnh chạy cũ vẫn hoạt động
+- `frontend/public`: CSS giao diện
 
-## Chạy dự án
+## Cách chạy
 
-Cần Node.js `>= 24`.
-
-Chế độ theo dõi file và tự reload:
+Chạy chế độ dev:
 
 ```bash
-node scripts/dev.js
+cd backend
+npm run dev
 ```
 
-Chế độ chạy bình thường:
+Chạy bình thường:
 
 ```bash
-node src/server.js
+cd backend
+npm start
+```
+
+Nếu không dùng `npm`, bạn cũng có thể chạy trực tiếp từ thư mục gốc:
+
+```bash
+node backend/scripts/dev.js
+```
+
+hoặc:
+
+```bash
+node backend/src/server.js
 ```
 
 Mở trình duyệt tại URL được in ra ở terminal.
 Nếu cổng `3000` đang bận, hệ thống sẽ tự chuyển sang `3001`, `3002`, ...
 
-Khi chạy `node scripts/dev.js`:
-
-- server tự restart khi bạn sửa file trong `backend/`, `frontend/`, `src/` hoặc `public/`
-- trình duyệt sẽ tự reload sau khi server khởi động lại
-- cổng được giữ cố định trong suốt phiên làm việc để bạn dễ theo dõi
-
-Tài khoản mẫu:
+## Tài khoản mẫu
 
 - Admin: `admin` / `admin123`
 - Staff: `staff01` / `staff123`
 
-## Các bảng dữ liệu chính
+## Ghi chú
 
-- `roles`
-- `users`
-- `movies`
-- `rooms`
-- `seats`
-- `showtimes`
-- `customers`
-- `tickets`
-- `payments`
-- `sessions`
-- `activity_logs`
-
-## Ghi chú BTL
-
-- Bản demo local dùng SQLite để khởi động nhanh, không cần cài thêm package.
-- Thiết kế quan hệ và bảng dữ liệu đã được viết sẵn theo mô hình có thể chuyển sang MySQL.
-- Nếu muốn reset dữ liệu demo, xóa file `data/cinema-mini.db` rồi chạy lại server.
+- Database demo local nằm ở `backend/data/cinema-mini.db`
+- Schema MySQL nằm ở `backend/database/schema-mysql.sql`
+- Khi chạy `npm run dev` hoặc `node backend/scripts/dev.js`, server sẽ tự restart và trình duyệt tự reload khi bạn sửa file trong `backend/` hoặc `frontend/`
