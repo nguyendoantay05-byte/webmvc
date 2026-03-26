@@ -1,0 +1,15 @@
+* text=auto eol=lf
+
+*.db binary
+*.db-journal binary
+*.db-wal binary
+*.db-shm binary
+*.sqlite binary
+*.sqlite3 binary
+
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.ico binary

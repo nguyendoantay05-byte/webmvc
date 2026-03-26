@@ -1,3 +1,4 @@
+const fs = require('node:fs');
 const path = require('node:path');
 const { DatabaseSync } = require('node:sqlite');
 const {
@@ -10,6 +11,7 @@ const {
 } = require('./utils');
 
 const databasePath = path.join(__dirname, '..', 'data', 'cinema-mini.db');
+fs.mkdirSync(path.dirname(databasePath), { recursive: true });
 const db = new DatabaseSync(databasePath);
 const SHOWTIME_BUFFER_MINUTES = 15;
 
