@@ -48,7 +48,8 @@ public sealed class AccountController(CinemaStore store) : AppController
             Role = user.Role,
         });
 
-        SetNotice("success", $"Đăng nhập thành công với vai trò {user.Role}.");
+        var roleLabel = user.Role == Models.AppRole.Admin ? "quản trị viên" : "nhân viên";
+        SetNotice("success", $"Đăng nhập thành công với vai trò {roleLabel}.");
         return RedirectToAction("Index", "Dashboard");
     }
 

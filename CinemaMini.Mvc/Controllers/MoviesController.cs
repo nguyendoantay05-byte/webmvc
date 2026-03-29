@@ -41,7 +41,7 @@ public sealed class MoviesController(CinemaStore store, IWebHostEnvironment envi
         }
 
         var posterPath = await SavePosterAsync(model.PosterFile);
-        store.CreateMovie(model, posterPath, CurrentUser?.FullName ?? "System");
+        store.CreateMovie(model, posterPath, CurrentUser?.FullName ?? "Hệ thống");
         SetNotice("success", "Thêm phim thành công.");
         return RedirectToAction(nameof(Index));
     }
@@ -79,7 +79,7 @@ public sealed class MoviesController(CinemaStore store, IWebHostEnvironment envi
         }
 
         var posterPath = await SavePosterAsync(model.PosterFile);
-        if (!store.UpdateMovie(id, model, posterPath, CurrentUser?.FullName ?? "System"))
+        if (!store.UpdateMovie(id, model, posterPath, CurrentUser?.FullName ?? "Hệ thống"))
         {
             SetNotice("danger", "Không tìm thấy phim cần cập nhật.");
             return RedirectToAction(nameof(Index));
@@ -93,7 +93,7 @@ public sealed class MoviesController(CinemaStore store, IWebHostEnvironment envi
     [ValidateAntiForgeryToken]
     public IActionResult Delete(int id)
     {
-        if (!store.DeleteMovie(id, CurrentUser?.FullName ?? "System"))
+        if (!store.DeleteMovie(id, CurrentUser?.FullName ?? "Hệ thống"))
         {
             SetNotice("danger", "Không tìm thấy phim cần xóa.");
             return RedirectToAction(nameof(Index));

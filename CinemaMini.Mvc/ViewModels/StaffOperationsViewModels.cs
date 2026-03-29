@@ -59,6 +59,24 @@ public sealed class StaffSalesPageViewModel
     public bool CanSell { get; set; }
 }
 
+public sealed class StaffShowtimeFilterViewModel
+{
+    [Display(Name = "Từ khóa")]
+    public string? Search { get; set; }
+
+    [Display(Name = "Ngày chiếu")]
+    public string? Date { get; set; }
+
+    [Display(Name = "Trạng thái")]
+    public string Status { get; set; } = "all";
+}
+
+public sealed class StaffShowtimesPageViewModel
+{
+    public StaffShowtimeFilterViewModel Filter { get; set; } = new();
+    public IReadOnlyList<StaffShowtimeOptionViewModel> Showtimes { get; set; } = [];
+}
+
 public sealed class StaffTicketFilterViewModel
 {
     [Display(Name = "Ngày")]

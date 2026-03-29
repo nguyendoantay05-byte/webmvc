@@ -19,7 +19,7 @@ public sealed class TicketsController(CinemaStore store) : AppController
     [ValidateAntiForgeryToken]
     public IActionResult Cancel(int id)
     {
-        var result = store.CancelTicket(id, CurrentUser?.FullName ?? "System");
+        var result = store.CancelTicket(id, CurrentUser?.FullName ?? "Hệ thống");
         SetNotice(result.Success ? "success" : "danger", result.Success ? "Hủy vé thành công." : result.ErrorMessage ?? "Không thể hủy vé.");
         return RedirectToAction(nameof(Index));
     }

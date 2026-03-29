@@ -16,7 +16,7 @@
             <input id="logSearch" name="Search" value="@Model.Filter.Search" class="form-control" placeholder="Hành động, mô tả hoặc người thực hiện..." />
         </div>
         <div class="col-md-4">
-            <label class="form-label" for="logModule">Module</label>
+            <label class="form-label" for="logModule">Phân hệ</label>
             <select id="logModule" name="Module" class="form-select">
                 <option value="all" selected="@(Model.Filter.Module == "all")">Tất cả</option>
                 @foreach (var module in Model.Modules)
@@ -44,7 +44,7 @@
                 <thead>
                     <tr>
                         <th>Thời gian</th>
-                        <th>Module</th>
+                        <th>Phân hệ</th>
                         <th>Hành động</th>
                         <th>Mô tả</th>
                         <th>Người thực hiện</th>

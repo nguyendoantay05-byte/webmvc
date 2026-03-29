@@ -2,8 +2,8 @@
   "nextMovieId": 4,
   "nextRoomId": 3,
   "nextShowtimeId": 4,
-  "nextTicketId": 7,
-  "nextLogId": 13,
+  "nextTicketId": 15,
+  "nextLogId": 17,
   "users": [
     {
       "id": 1,
@@ -199,15 +199,127 @@
       "soldByUserId": 2,
       "amount": 95000,
       "soldAtUtc": "2026-03-29T07:08:16.938791Z"
+    },
+    {
+      "id": 7,
+      "ticketCode": "VE291518892007",
+      "showtimeId": 1,
+      "seatCode": "B4",
+      "customerName": "An Lan",
+      "phoneNumber": "9999",
+      "customerEmail": "nguyendoantay05@gmail.com",
+      "paymentMethod": 2,
+      "status": 1,
+      "soldByUserId": 2,
+      "amount": 95000,
+      "soldAtUtc": "2026-03-29T08:18:14.2365406Z"
+    },
+    {
+      "id": 8,
+      "ticketCode": "VE291518488008",
+      "showtimeId": 1,
+      "seatCode": "B5",
+      "customerName": "An Lan",
+      "phoneNumber": "9999",
+      "customerEmail": "nguyendoantay05@gmail.com",
+      "paymentMethod": 2,
+      "status": 1,
+      "soldByUserId": 2,
+      "amount": 95000,
+      "soldAtUtc": "2026-03-29T08:18:14.2365766Z"
+    },
+    {
+      "id": 9,
+      "ticketCode": "VE291518886009",
+      "showtimeId": 1,
+      "seatCode": "B6",
+      "customerName": "An Lan",
+      "phoneNumber": "9999",
+      "customerEmail": "nguyendoantay05@gmail.com",
+      "paymentMethod": 2,
+      "status": 2,
+      "soldByUserId": 2,
+      "amount": 95000,
+      "soldAtUtc": "2026-03-29T08:18:14.2365892Z"
+    },
+    {
+      "id": 10,
+      "ticketCode": "VE291523790010",
+      "showtimeId": 1,
+      "seatCode": "C1",
+      "customerName": "Du \u0110\u00E0",
+      "phoneNumber": "99999",
+      "customerEmail": "nguyendoantay05@gmail.com",
+      "paymentMethod": 1,
+      "status": 1,
+      "soldByUserId": 2,
+      "amount": 95000,
+      "soldAtUtc": "2026-03-29T08:23:33.6455293Z"
+    },
+    {
+      "id": 11,
+      "ticketCode": "VE291523248011",
+      "showtimeId": 1,
+      "seatCode": "C2",
+      "customerName": "Du \u0110\u00E0",
+      "phoneNumber": "99999",
+      "customerEmail": "nguyendoantay05@gmail.com",
+      "paymentMethod": 1,
+      "status": 1,
+      "soldByUserId": 2,
+      "amount": 95000,
+      "soldAtUtc": "2026-03-29T08:23:33.6455509Z"
+    },
+    {
+      "id": 12,
+      "ticketCode": "VE291523551012",
+      "showtimeId": 1,
+      "seatCode": "C3",
+      "customerName": "Du \u0110\u00E0",
+      "phoneNumber": "99999",
+      "customerEmail": "nguyendoantay05@gmail.com",
+      "paymentMethod": 1,
+      "status": 1,
+      "soldByUserId": 2,
+      "amount": 95000,
+      "soldAtUtc": "2026-03-29T08:23:33.6455602Z"
+    },
+    {
+      "id": 13,
+      "ticketCode": "VE291550510013",
+      "showtimeId": 2,
+      "seatCode": "D2",
+      "customerName": "V\u00F4 Chung",
+      "phoneNumber": "8888",
+      "customerEmail": "nguyendoantay05@gmail.com",
+      "paymentMethod": 1,
+      "status": 1,
+      "soldByUserId": 2,
+      "amount": 85000,
+      "soldAtUtc": "2026-03-29T08:50:38.1259982Z"
+    },
+    {
+      "id": 14,
+      "ticketCode": "VE291550321014",
+      "showtimeId": 2,
+      "seatCode": "D3",
+      "customerName": "V\u00F4 Chung",
+      "phoneNumber": "8888",
+      "customerEmail": "nguyendoantay05@gmail.com",
+      "paymentMethod": 1,
+      "status": 1,
+      "soldByUserId": 2,
+      "amount": 85000,
+      "soldAtUtc": "2026-03-29T08:50:38.1260078Z"
     }
   ],
   "activityLogs": [
     {
       "id": 1,
       "module": "Kh\u1EDFi t\u1EA1o",
-      "action": "Seed",
+      "action": "Kh\u1EDFi t\u1EA1o",
       "description": "\u0110\u00E3 t\u1EA1o d\u1EEF li\u1EC7u m\u1EABu ban \u0111\u1EA7u cho h\u1EC7 th\u1ED1ng.",
-      "actorName": "System",
+      "actorName": "H\u1EC7 th\u1ED1ng",
       "createdAtUtc": "2026-03-26T13:04:44.1776052Z"
     },
     {
@@ -297,6 +409,38 @@
       "description": "\u0110\u00E3 c\u1EADp nh\u1EADt phim M\u00F9a H\u00E8 Cu\u1ED1i C\u00F9ng.",
       "actorName": "Qu\u1EA3n tr\u1ECB vi\u00EAn CinemaMini",
       "createdAtUtc": "2026-03-29T07:11:59.9656027Z"
+    },
+    {
+      "id": 13,
+      "module": "V\u00E9",
+      "action": "B\u00E1n v\u00E9",
+      "description": "\u0110\u00E3 b\u00E1n 3 v\u00E9 cho l\u1ECBch chi\u1EBFu \u0110\u1EA5u Tr\u01B0\u1EDDng Sao H\u1ECFa - Ph\u00F2ng 1 - 28/03/2026 09:30: VE291518892007, VE291518488008, VE291518886009.",
+      "actorName": "V\u00E2n S\u01A1n",
+      "createdAtUtc": "2026-03-29T08:18:14.2387493Z"
+    },
+    {
+      "id": 14,
+      "module": "V\u00E9",
+      "action": "B\u00E1n v\u00E9",
+      "description": "\u0110\u00E3 b\u00E1n 3 v\u00E9 cho l\u1ECBch chi\u1EBFu \u0110\u1EA5u Tr\u01B0\u1EDDng Sao H\u1ECFa - Ph\u00F2ng 1 - 28/03/2026 09:30: VE291523790010, VE291523248011, VE291523551012.",
+      "actorName": "V\u00E2n S\u01A1n",
+      "createdAtUtc": "2026-03-29T08:23:33.646716Z"
+    },
+    {
+      "id": 15,
+      "module": "V\u00E9",
+      "action": "H\u1EE7y v\u00E9",
+      "description": "Nh\u00E2n vi\u00EAn \u0111\u00E3 h\u1EE7y v\u00E9 VE291518886009.",
+      "actorName": "V\u00E2n S\u01A1n",
+      "createdAtUtc": "2026-03-29T08:23:48.7764297Z"
+    },
+    {
+      "id": 16,
+      "module": "V\u00E9",
+      "action": "B\u00E1n v\u00E9",
+      "description": "\u0110\u00E3 b\u00E1n 2 v\u00E9 cho l\u1ECBch chi\u1EBFu M\u00F9a H\u00E8 Cu\u1ED1i C\u00F9ng - Ph\u00F2ng 2 - 28/03/2026 14:00: VE291550510013, VE291550321014.",
+      "actorName": "V\u00E2n S\u01A1n",
+      "createdAtUtc": "2026-03-29T08:50:38.1265151Z"
     }
   ]
 }

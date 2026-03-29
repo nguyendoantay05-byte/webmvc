@@ -30,7 +30,7 @@ public sealed class StaffAccountsController(CinemaStore store) : AppController
             return View(model);
         }
 
-        var result = store.CreateStaffAccount(model, CurrentUser?.FullName ?? "System");
+        var result = store.CreateStaffAccount(model, CurrentUser?.FullName ?? "Hệ thống");
         if (!result.Success)
         {
             ModelState.AddModelError(string.Empty, result.ErrorMessage ?? "Không thể tạo tài khoản nhân viên.");
@@ -68,7 +68,7 @@ public sealed class StaffAccountsController(CinemaStore store) : AppController
             return View(model);
         }
 
-        var result = store.UpdateStaffAccount(id, model, CurrentUser?.FullName ?? "System");
+        var result = store.UpdateStaffAccount(id, model, CurrentUser?.FullName ?? "Hệ thống");
         if (!result.Success)
         {
             ModelState.AddModelError(string.Empty, result.ErrorMessage ?? "Không thể cập nhật tài khoản nhân viên.");
@@ -83,7 +83,7 @@ public sealed class StaffAccountsController(CinemaStore store) : AppController
     [ValidateAntiForgeryToken]
     public IActionResult Toggle(int id)
     {
-        var success = store.ToggleStaffAccount(id, CurrentUser?.FullName ?? "System");
+        var success = store.ToggleStaffAccount(id, CurrentUser?.FullName ?? "Hệ thống");
         SetNotice(success ? "success" : "danger", success ? "Cập nhật trạng thái tài khoản thành công." : "Không thể cập nhật trạng thái tài khoản.");
         return RedirectToAction(nameof(Index));
     }

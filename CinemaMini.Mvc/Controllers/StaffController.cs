@@ -16,6 +16,12 @@ public sealed class StaffController(CinemaStore store) : AppController
         return View(store.GetStaffDashboard(CurrentUser!));
     }
 
+    [HttpGet("showtimes")]
+    public IActionResult Showtimes([FromQuery] StaffShowtimeFilterViewModel filter)
+    {
+        return View(store.GetStaffShowtimes(filter));
+    }
+
     [HttpGet("sales")]
     public IActionResult Sales(int? showtimeId)
     {

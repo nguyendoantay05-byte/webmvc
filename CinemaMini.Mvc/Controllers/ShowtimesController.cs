@@ -31,7 +31,7 @@ public sealed class ShowtimesController(CinemaStore store) : AppController
             return View(store.GetShowtimeCreatePage(model));
         }
 
-        var result = store.CreateShowtime(model, CurrentUser?.FullName ?? "System");
+        var result = store.CreateShowtime(model, CurrentUser?.FullName ?? "Hệ thống");
         if (!result.Success)
         {
             ModelState.AddModelError(string.Empty, result.ErrorMessage ?? "Không thể tạo lịch chiếu.");
@@ -66,7 +66,7 @@ public sealed class ShowtimesController(CinemaStore store) : AppController
             return invalidPage is null ? RedirectToAction(nameof(Index)) : View(invalidPage);
         }
 
-        var result = store.UpdateShowtime(id, model, CurrentUser?.FullName ?? "System");
+        var result = store.UpdateShowtime(id, model, CurrentUser?.FullName ?? "Hệ thống");
         if (!result.Success)
         {
             ModelState.AddModelError(string.Empty, result.ErrorMessage ?? "Không thể cập nhật lịch chiếu.");
@@ -82,7 +82,7 @@ public sealed class ShowtimesController(CinemaStore store) : AppController
     [ValidateAntiForgeryToken]
     public IActionResult Delete(int id)
     {
-        var result = store.DeleteShowtime(id, CurrentUser?.FullName ?? "System");
+        var result = store.DeleteShowtime(id, CurrentUser?.FullName ?? "Hệ thống");
         SetNotice(result.Success ? "success" : "danger", result.Success ? "Xóa lịch chiếu thành công." : result.ErrorMessage ?? "Không thể xóa lịch chiếu.");
         return RedirectToAction(nameof(Index));
     }

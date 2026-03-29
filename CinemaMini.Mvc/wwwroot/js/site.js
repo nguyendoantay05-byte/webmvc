@@ -87,6 +87,86 @@
     });
   }
 
+  function updateSeatSelection($form) {
+    const checkedSeats = $form
+      .find(".js-seat-checkbox:checked")
+      .map(function () {
+        return $(this).val();
+      })
+      .get()
+      .filter(function (value) {
+        return !!value;
+      });
+
+    const seatPrice = Number($form.data("seat-price")) || 0;
+    const canSell = String($form.data("can-sell")).toLowerCase() === "true";
+    const count = checkedSeats.length;
+    const total = seatPrice * count;
+
+    const $list = $form.find("[data-seat-selection-list]");
+    const $count = $form.find("[data-seat-selection-count]");
+    const $total = $form.find("[data-seat-selection-total]");
+    const $button = $form.find("[data-seat-submit-button]");
+
+    if ($count.length) {
+      $count.text(count);
+    }
+
+    if ($total.length) {
+      $total.text(new Intl.NumberFormat("vi-VN").format(total));
+    }
+
+    if ($button.length) {
+      $button.prop("disabled", !canSell || count === 0);
+      $button.text(count > 1 ? "Tạo " + count + " vé" : "Tạo vé");
+    }
+
+    if ($list.length) {
+      $list.empty();
+
+      if (count === 0) {
+        $list.append(
+          $("<span>", {
+            class: "seat-selection-empty",
+            text: "Chưa chọn ghế nào."
+          })
+        );
+      } else {
+        checkedSeats
+          .slice()
+          .sort(function (left, right) {
+            return left.localeCompare(right, "vi", { numeric: true });
+          })
+          .forEach(function (seatCode) {
+            $list.append(
+              $("<span>", {
+                class: "seat-selection-pill",
+                text: seatCode
+              })
+            );
+          });
+      }
+    }
+  }
+
+  function initializeSeatSelection(scope) {
+    $(scope)
+      .find(".js-seat-selection")
+      .each(function () {
+        const $form = $(this);
+        if ($form.data("initialized")) {
+          return;
+        }
+
+        $form.data("initialized", true);
+        $form.on("change", ".js-seat-checkbox", function () {
+          updateSeatSelection($form);
+        });
+
+        updateSeatSelection($form);
+      });
+  }
+
   $(document).on("submit", ".js-movie-filter-form", function (event) {
     event.preventDefault();
     submitMovieFilter($(this));
@@ -127,5 +207,6 @@
   $(function () {
     initializeEditors(document);
     initializePosterPreview(document);
+    initializeSeatSelection(document);
   });
 })(jQuery);

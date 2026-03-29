@@ -12,6 +12,7 @@ public sealed class CinemaStore
     private const int CleanupMinutes = 15;
     private const string DefaultStaffFullName = "Nhân viên Lê Thu";
     private const string LegacyGenericStaffFullName = "Nhân viên bán vé";
+    private const string DefaultSystemActorName = "Hệ thống";
     private static readonly (string Broken, string Fixed)[] LegacyTextReplacements =
     [
         ("Kh么ng x谩c 膽峄媙h", "Không xác định"),
@@ -179,9 +180,18 @@ public sealed class CinemaStore
                 .OrderByDescending(ticket => ticket.SoldAtUtc)
                 .ToList();
 
-            var todayShowtimes = state.Showtimes
-                .Where(showtime => showtime.StartAt.Date == today && showtime.Status != ShowtimeStatus.Closed)
+            var featuredShowtimesQuery = state.Showtimes
+                .Where(showtime => showtime.StartAt >= today && showtime.Status != ShowtimeStatus.Closed);
+
+            if (!featuredShowtimesQuery.Any())
+            {
+                featuredShowtimesQuery = state.Showtimes
+                    .Where(showtime => showtime.Status != ShowtimeStatus.Closed);
+            }
+
+            var featuredShowtimes = featuredShowtimesQuery
                 .OrderBy(showtime => showtime.StartAt)
+                .Take(6)
                 .Select(showtime => MapStaffShowtimeUnsafe(state, showtime))
                 .ToList();
 
@@ -190,10 +200,62 @@ public sealed class CinemaStore
                 FullName = currentUser.FullName,
                 TicketsSoldToday = todayTickets.Count,
                 RevenueToday = todayTickets.Sum(ticket => ticket.Amount),
-                TodayShowtimes = todayShowtimes,
+                OnSaleShowtimes = state.Showtimes.Count(showtime => showtime.Status == ShowtimeStatus.OnSale),
+                UpcomingShowtimes = state.Showtimes.Count(showtime => showtime.Status == ShowtimeStatus.Upcoming),
+                FeaturedShowtimes = featuredShowtimes,
                 RecentTickets = todayTickets
                     .Take(5)
                     .Select(ticket => MapTicketUnsafe(state, ticket))
+                    .ToList(),
+            };
+        }
+    }
+
+    public StaffShowtimesPageViewModel GetStaffShowtimes(StaffShowtimeFilterViewModel filter)
+    {
+        lock (_sync)
+        {
+            var state = LoadStateUnsafe();
+            var safeFilter = filter ?? new StaffShowtimeFilterViewModel();
+            var query = state.Showtimes.AsEnumerable();
+
+            if (!string.IsNullOrWhiteSpace(safeFilter.Search))
+            {
+                var search = safeFilter.Search.Trim();
+                query = query.Where(showtime =>
+                {
+                    var movie = state.Movies.FirstOrDefault(item => item.Id == showtime.MovieId);
+                    var room = state.Rooms.FirstOrDefault(item => item.Id == showtime.RoomId);
+
+                    return (movie?.Title.Contains(search, StringComparison.OrdinalIgnoreCase) ?? false) ||
+                           (room?.Name.Contains(search, StringComparison.OrdinalIgnoreCase) ?? false);
+                });
+            }
+
+            if (DateTime.TryParse(safeFilter.Date, out var selectedDate))
+            {
+                query = query.Where(showtime => showtime.StartAt.Date == selectedDate.Date);
+            }
+
+            query = safeFilter.Status.ToLowerInvariant() switch
+            {
+                "upcoming" => query.Where(showtime => showtime.Status == ShowtimeStatus.Upcoming),
+                "onsale" => query.Where(showtime => showtime.Status == ShowtimeStatus.OnSale),
+                "closed" => query.Where(showtime => showtime.Status == ShowtimeStatus.Closed),
+                _ => query,
+            };
+
+            return new StaffShowtimesPageViewModel
+            {
+                Filter = new StaffShowtimeFilterViewModel
+                {
+                    Search = safeFilter.Search,
+                    Date = safeFilter.Date,
+                    Status = safeFilter.Status,
+                },
+                Showtimes = query
+                    .OrderBy(showtime => showtime.StartAt)
+                    .Select(showtime => MapStaffShowtimeUnsafe(state, showtime))
                     .ToList(),
             };
         }
@@ -539,7 +601,7 @@ public sealed class CinemaStore
         }
     }
 
-    public Movie CreateMovie(MovieFormViewModel form, string? posterPath, string actorName = "System")
+    public Movie CreateMovie(MovieFormViewModel form, string? posterPath, string actorName = DefaultSystemActorName)
     {
         lock (_sync)
         {
@@ -565,7 +627,7 @@ public sealed class CinemaStore
         }
     }
 
-    public bool UpdateMovie(int id, MovieFormViewModel form, string? posterPath, string actorName = "System")
+    public bool UpdateMovie(int id, MovieFormViewModel form, string? posterPath, string actorName = DefaultSystemActorName)
     {
         lock (_sync)
         {
@@ -641,7 +703,7 @@ public sealed class CinemaStore
         }
     }
 
-    public bool DeleteMovie(int id, string actorName = "System")
+    public bool DeleteMovie(int id, string actorName = DefaultSystemActorName)
     {
         lock (_sync)
         {
@@ -1622,10 +1684,10 @@ public sealed class CinemaStore
 
         var logs = new List<ActivityLog>
         {
-            new() { Id = 1, Module = "Phim", Action = "Seed", Description = "Đã tạo dữ liệu phim mẫu.", ActorName = "System", CreatedAtUtc = now.AddDays(-3) },
-            new() { Id = 2, Module = "Phòng", Action = "Seed", Description = "Đã tạo dữ liệu phòng mẫu.", ActorName = "System", CreatedAtUtc = now.AddDays(-3) },
-            new() { Id = 3, Module = "Lịch chiếu", Action = "Seed", Description = "Đã tạo dữ liệu lịch chiếu mẫu.", ActorName = "System", CreatedAtUtc = now.AddDays(-2) },
-            new() { Id = 4, Module = "Vé", Action = "Seed", Description = "Đã tạo dữ liệu vé mẫu.", ActorName = "System", CreatedAtUtc = now.AddDays(-1) },
+            new() { Id = 1, Module = "Phim", Action = "Khởi tạo", Description = "Đã tạo dữ liệu phim mẫu.", ActorName = DefaultSystemActorName, CreatedAtUtc = now.AddDays(-3) },
+            new() { Id = 2, Module = "Phòng", Action = "Khởi tạo", Description = "Đã tạo dữ liệu phòng mẫu.", ActorName = DefaultSystemActorName, CreatedAtUtc = now.AddDays(-3) },
+            new() { Id = 3, Module = "Lịch chiếu", Action = "Khởi tạo", Description = "Đã tạo dữ liệu lịch chiếu mẫu.", ActorName = DefaultSystemActorName, CreatedAtUtc = now.AddDays(-2) },
+            new() { Id = 4, Module = "Vé", Action = "Khởi tạo", Description = "Đã tạo dữ liệu vé mẫu.", ActorName = DefaultSystemActorName, CreatedAtUtc = now.AddDays(-1) },
         };
 
         return new AppState
@@ -1746,6 +1808,18 @@ public sealed class CinemaStore
             changed |= RepairLegacyText(log.Action, sanitized => log.Action = sanitized);
             changed |= RepairLegacyText(log.Description, sanitized => log.Description = sanitized);
             changed |= RepairLegacyText(log.ActorName, sanitized => log.ActorName = sanitized);
+            if (string.Equals(log.Action, "Seed", StringComparison.OrdinalIgnoreCase))
+            {
+                log.Action = "Khởi tạo";
+                changed = true;
+            }
+
+            if (string.Equals(log.ActorName, "System", StringComparison.OrdinalIgnoreCase))
+            {
+                log.ActorName = DefaultSystemActorName;
+                changed = true;
+            }
+
             if (string.Equals(log.ActorName, LegacyGenericStaffFullName, StringComparison.OrdinalIgnoreCase) ||
                 string.Equals(log.ActorName, "Viêm Đế", StringComparison.OrdinalIgnoreCase))
             {
@@ -1957,9 +2031,9 @@ public sealed class CinemaStore
             {
                 Id = 1,
                 Module = "Khởi tạo",
-                Action = "Seed",
+                Action = "Khởi tạo",
                 Description = "Đã tạo dữ liệu mẫu ban đầu cho hệ thống.",
-                ActorName = "System",
+                ActorName = DefaultSystemActorName,
                 CreatedAtUtc = now.AddDays(-1),
             });
             changed = true;

@@ -11,7 +11,7 @@
     {
         if (currentUser.Role == AppRole.Admin)
         {
-            navItems.Add(("Dashboard", Url.Action("Admin", "Dashboard") ?? "#", currentPath.StartsWith("/Dashboard", StringComparison.OrdinalIgnoreCase)));
+            navItems.Add(("Tổng quan", Url.Action("Admin", "Dashboard") ?? "#", currentPath.StartsWith("/Dashboard", StringComparison.OrdinalIgnoreCase)));
             navItems.Add(("Quản lý phim", Url.Action("Index", "Movies") ?? "#", currentPath.StartsWith("/Movies", StringComparison.OrdinalIgnoreCase)));
             navItems.Add(("Phòng và ghế", Url.Action("Index", "Rooms") ?? "#", currentPath.StartsWith("/Rooms", StringComparison.OrdinalIgnoreCase)));
             navItems.Add(("Lịch chiếu", Url.Action("Index", "Showtimes") ?? "#", currentPath.StartsWith("/Showtimes", StringComparison.OrdinalIgnoreCase)));
@@ -22,20 +22,21 @@
         }
         else
         {
-            navItems.Add(("Dashboard", Url.Action("Index", "Staff") ?? "#", currentPath.Equals("/staff", StringComparison.OrdinalIgnoreCase)));
+            navItems.Add(("Tổng quan", Url.Action("Index", "Staff") ?? "#", currentPath.Equals("/staff", StringComparison.OrdinalIgnoreCase)));
+            navItems.Add(("Lịch chiếu", Url.Action("Showtimes", "Staff") ?? "#", currentPath.StartsWith("/staff/showtimes", StringComparison.OrdinalIgnoreCase)));
             navItems.Add(("Bán vé tại quầy", Url.Action("Sales", "Staff") ?? "#", currentPath.StartsWith("/staff/sales", StringComparison.OrdinalIgnoreCase)));
             navItems.Add(("Vé đã bán hôm nay", Url.Action("Tickets", "Staff") ?? "#", currentPath.StartsWith("/staff/tickets", StringComparison.OrdinalIgnoreCase)));
         }
     }
 
-    ViewData["Title"] ??= "CinemaMini MVC";
+    ViewData["Title"] ??= "CinemaMini";
 }
 <!DOCTYPE html>
 <html lang="@currentCulture">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - CinemaMini MVC</title>
+    <title>@ViewData["Title"] - CinemaMini</title>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
@@ -81,11 +82,11 @@
                             }
                             @if (currentCulture == "en-US")
                             {
-                                <option value="en-US" selected>English</option>
+                                <option value="en-US" selected>Tiếng Anh</option>
                             }
                             else
                             {
-                                <option value="en-US">English</option>
+                                <option value="en-US">Tiếng Anh</option>
                             }
                         </select>
                     </form>

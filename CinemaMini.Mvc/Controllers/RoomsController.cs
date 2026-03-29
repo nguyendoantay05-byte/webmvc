@@ -30,7 +30,7 @@ public sealed class RoomsController(CinemaStore store) : AppController
             return View(model);
         }
 
-        store.CreateRoom(model, CurrentUser?.FullName ?? "System");
+        store.CreateRoom(model, CurrentUser?.FullName ?? "Hệ thống");
         SetNotice("success", "Thêm phòng thành công.");
         return RedirectToAction(nameof(Index));
     }
@@ -64,7 +64,7 @@ public sealed class RoomsController(CinemaStore store) : AppController
             return View(model);
         }
 
-        var result = store.UpdateRoom(id, model, CurrentUser?.FullName ?? "System");
+        var result = store.UpdateRoom(id, model, CurrentUser?.FullName ?? "Hệ thống");
         if (!result.Success)
         {
             SetNotice("danger", result.ErrorMessage ?? "Không thể cập nhật phòng.");
@@ -79,7 +79,7 @@ public sealed class RoomsController(CinemaStore store) : AppController
     [ValidateAntiForgeryToken]
     public IActionResult Delete(int id)
     {
-        var result = store.DeleteRoom(id, CurrentUser?.FullName ?? "System");
+        var result = store.DeleteRoom(id, CurrentUser?.FullName ?? "Hệ thống");
         SetNotice(result.Success ? "success" : "danger", result.Success ? "Xóa phòng thành công." : result.ErrorMessage ?? "Không thể xóa phòng.");
         return RedirectToAction(nameof(Index));
     }

@@ -1,7 +1,14 @@
 @model StaffSalesPageViewModel
 @{
     ViewData["Title"] = "Bán vé tại quầy";
-    var selectedSeatCount = Model.Form.SeatCodes.Count(code => !string.IsNullOrWhiteSpace(code));
+    var selectedSeatCodes = Model.Form.SeatCodes
+        .Where(code => !string.IsNullOrWhiteSpace(code))
+        .Select(code => code.Trim().ToUpperInvariant())
+        .Distinct(StringComparer.OrdinalIgnoreCase)
+        .OrderBy(code => code)
+        .ToList();
+    var selectedSeatCount = selectedSeatCodes.Count;
+    var selectedSeatsTotal = Model.SelectedShowtime is null ? 0 : selectedSeatCount * Model.SelectedShowtime.BasePrice;
 }
 
 <section class="page-hero mb-4">
@@ -67,7 +74,7 @@ else
             </div>
         }
 
-        <form asp-action="CreateSale" method="post">
+        <form asp-action="CreateSale" method="post" class="js-seat-selection" data-seat-price="@Model.SelectedShowtime.BasePrice.ToString(System.Globalization.CultureInfo.InvariantCulture)" data-can-sell="@(Model.CanSell ? "true" : "false")">
             @Html.AntiForgeryToken()
             <input asp-for="Form.ShowtimeId" type="hidden" />
             <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
@@ -90,22 +97,22 @@ else
                                     {
                                         var seatClass = seat.IsSold ? "sold" : seat.IsMaintenance ? "maintenance" : "available";
                                         var isDisabled = !Model.CanSell || seat.IsSold || seat.IsMaintenance;
-                                        <label class="seat-option @seatClass @(seat.IsSelected ? "selected" : null)">
+                                        <label class="seat-option js-seat-option @seatClass">
                                             @if (seat.IsSelected && isDisabled)
                                             {
-                                                <input type="checkbox" name="Form.SeatCodes" value="@seat.SeatCode" checked disabled />
+                                                <input class="js-seat-checkbox" type="checkbox" name="Form.SeatCodes" value="@seat.SeatCode" checked disabled />
                                             }
                                             else if (seat.IsSelected)
                                             {
-                                                <input type="checkbox" name="Form.SeatCodes" value="@seat.SeatCode" checked />
+                                                <input class="js-seat-checkbox" type="checkbox" name="Form.SeatCodes" value="@seat.SeatCode" checked />
                                             }
                                             else if (isDisabled)
                                             {
-                                                <input type="checkbox" name="Form.SeatCodes" value="@seat.SeatCode" disabled />
+                                                <input class="js-seat-checkbox" type="checkbox" name="Form.SeatCodes" value="@seat.SeatCode" disabled />
                                             }
                                             else
                                             {
-                                                <input type="checkbox" name="Form.SeatCodes" value="@seat.SeatCode" />
+                                                <input class="js-seat-checkbox" type="checkbox" name="Form.SeatCodes" value="@seat.SeatCode" />
                                             }
                                             <span>@seat.SeatCode</span>
                                         </label>
@@ -119,10 +126,28 @@ else
                 <aside class="seat-form-card">
                     <div class="seat-form-head">
                         <h3>Thông tin khách hàng</h3>
-                        @if (selectedSeatCount > 0)
-                        {
-                            <p>@($"Đã chọn {selectedSeatCount} ghế.")</p>
-                        }
+                    </div>
+
+                    <div class="seat-selection-summary">
+                        <div class="seat-selection-summary-label">Ghế đã chọn</div>
+                        <div class="seat-selection-list" data-seat-selection-list>
+                            @if (selectedSeatCount == 0)
+                            {
+                                <span class="seat-selection-empty" data-seat-selection-empty>Chưa chọn ghế nào.</span>
+                            }
+                            else
+                            {
+                                @foreach (var seatCode in selectedSeatCodes)
+                                {
+                                    <span class="seat-selection-pill">@seatCode</span>
+                                }
+                            }
+                        </div>
+                        <div class="seat-selection-meta">
+                            <span><strong data-seat-selection-count>@selectedSeatCount</strong> ghế</span>
+                            <span class="seat-selection-divider">|</span>
+                            <span><strong data-seat-selection-total>@selectedSeatsTotal.ToString("N0")</strong> đ</span>
+                        </div>
                     </div>
 
                     <div class="row g-3">
@@ -153,11 +178,24 @@ else
                     <div class="form-actions mt-4">
                         @if (Model.CanSell)
                         {
-                            <button type="submit" class="btn btn-primary">Tạo vé</button>
+                            if (selectedSeatCount == 0)
+                            {
+                                <button type="submit" class="btn btn-primary" data-seat-submit-button disabled>
+                                    Tạo vé
+                                </button>
+                            }
+                            else
+                            {
+                                <button type="submit" class="btn btn-primary" data-seat-submit-button>
+                                    @(selectedSeatCount > 1 ? $"Tạo {selectedSeatCount} vé" : "Tạo vé")
+                                </button>
+                            }
                         }
                         else
                         {
-                            <button type="submit" class="btn btn-primary" disabled>Tạo vé</button>
+                            <button type="submit" class="btn btn-primary" data-seat-submit-button disabled>
+                                @(selectedSeatCount > 1 ? $"Tạo {selectedSeatCount} vé" : "Tạo vé")
+                            </button>
                         }
                     </div>
                 </aside>
