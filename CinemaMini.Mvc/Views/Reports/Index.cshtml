@@ -1,0 +1,158 @@
+@model ReportsViewModel
+@{
+    ViewData["Title"] = "Thống kê";
+}
+
+<section class="page-hero mb-4">
+    <div>
+        <h1 class="page-title">Thống kê</h1>
+    </div>
+</section>
+
+<section class="surface-card mb-4">
+    <form asp-action="Index" method="get" class="row g-3 align-items-end">
+        <div class="col-md-3">
+            <label class="form-label" for="fromDate">Từ ngày</label>
+            <input id="fromDate" name="FromDate" type="date" value="@(Model.Filter.FromDate?.ToString("yyyy-MM-dd"))" class="form-control" />
+        </div>
+        <div class="col-md-3">
+            <label class="form-label" for="toDate">Đến ngày</label>
+            <input id="toDate" name="ToDate" type="date" value="@(Model.Filter.ToDate?.ToString("yyyy-MM-dd"))" class="form-control" />
+        </div>
+        <div class="col-md-3">
+            <label class="form-label" for="movieSort">Sắp xếp phim</label>
+            <select id="movieSort" name="MovieSort" class="form-select">
+                <option value="revenue_desc" selected="@(Model.Filter.MovieSort == "revenue_desc")">Doanh thu giảm dần</option>
+                <option value="revenue_asc" selected="@(Model.Filter.MovieSort == "revenue_asc")">Doanh thu tăng dần</option>
+                <option value="tickets_desc" selected="@(Model.Filter.MovieSort == "tickets_desc")">Vé bán giảm dần</option>
+                <option value="tickets_asc" selected="@(Model.Filter.MovieSort == "tickets_asc")">Vé bán tăng dần</option>
+                <option value="name_asc" selected="@(Model.Filter.MovieSort == "name_asc")">Tên A-Z</option>
+                <option value="name_desc" selected="@(Model.Filter.MovieSort == "name_desc")">Tên Z-A</option>
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label" for="staffSort">Sắp xếp nhân viên</label>
+            <select id="staffSort" name="StaffSort" class="form-select">
+                <option value="revenue_desc" selected="@(Model.Filter.StaffSort == "revenue_desc")">Doanh thu giảm dần</option>
+                <option value="revenue_asc" selected="@(Model.Filter.StaffSort == "revenue_asc")">Doanh thu tăng dần</option>
+                <option value="tickets_desc" selected="@(Model.Filter.StaffSort == "tickets_desc")">Vé bán giảm dần</option>
+                <option value="tickets_asc" selected="@(Model.Filter.StaffSort == "tickets_asc")">Vé bán tăng dần</option>
+                <option value="name_asc" selected="@(Model.Filter.StaffSort == "name_asc")">Tên A-Z</option>
+                <option value="name_desc" selected="@(Model.Filter.StaffSort == "name_desc")">Tên Z-A</option>
+            </select>
+        </div>
+        <div class="col-12 d-flex gap-2 flex-wrap">
+            <button type="submit" class="btn btn-primary">Lọc thống kê</button>
+            <a asp-action="Index" class="btn btn-outline-light">Đặt lại</a>
+            <span class="badge rounded-pill text-bg-dark px-3 py-2 align-self-center">@Model.RangeLabel</span>
+        </div>
+    </form>
+</section>
+
+<section class="dashboard-metrics dashboard-metrics-report mb-4">
+    <article class="dashboard-metric-card">
+        <div class="dashboard-metric-top">
+            <span class="dashboard-metric-label">Doanh thu hôm nay</span>
+            <span class="dashboard-metric-accent">01</span>
+        </div>
+        <strong class="dashboard-metric-value">@($"{Model.RevenueToday:N0} đ")</strong>
+        <span class="dashboard-metric-note">Từ các vé đã thanh toán</span>
+    </article>
+    <article class="dashboard-metric-card">
+        <div class="dashboard-metric-top">
+            <span class="dashboard-metric-label">Doanh thu theo lọc</span>
+            <span class="dashboard-metric-accent">02</span>
+        </div>
+        <strong class="dashboard-metric-value">@($"{Model.RevenueInRange:N0} đ")</strong>
+        <span class="dashboard-metric-note">@Model.RangeLabel</span>
+    </article>
+    <article class="dashboard-metric-card">
+        <div class="dashboard-metric-top">
+            <span class="dashboard-metric-label">Vé đã bán</span>
+            <span class="dashboard-metric-accent">03</span>
+        </div>
+        <strong class="dashboard-metric-value">@Model.SoldTicketsInRange</strong>
+        <span class="dashboard-metric-note">@Model.RangeLabel</span>
+    </article>
+    <article class="dashboard-metric-card">
+        <div class="dashboard-metric-top">
+            <span class="dashboard-metric-label">Vé đã hủy</span>
+            <span class="dashboard-metric-accent">04</span>
+        </div>
+        <strong class="dashboard-metric-value">@Model.CancelledTicketsInRange</strong>
+        <span class="dashboard-metric-note">@Model.RangeLabel</span>
+    </article>
+</section>
+
+<div class="row g-4">
+    <div class="col-xl-6">
+        <section class="surface-card h-100">
+            <h2 class="h4 mb-3">Hiệu suất theo phim</h2>
+            <div class="table-responsive">
+                <table class="table app-table align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Phim</th>
+                            <th>Vé bán</th>
+                            <th>Doanh thu</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model.MoviePerformance.Count == 0)
+                        {
+                            <tr>
+                                <td colspan="3" class="text-secondary">Không có dữ liệu trong khoảng thời gian đã chọn.</td>
+                            </tr>
+                        }
+                        else
+                        {
+                            @foreach (var movie in Model.MoviePerformance)
+                            {
+                                <tr>
+                                    <td><strong>@movie.MovieTitle</strong></td>
+                                    <td>@movie.TicketsSold</td>
+                                    <td>@($"{movie.Revenue:N0} đ")</td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+    <div class="col-xl-6">
+        <section class="surface-card h-100">
+            <h2 class="h4 mb-3">Hiệu suất theo nhân viên</h2>
+            <div class="table-responsive">
+                <table class="table app-table align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Nhân viên</th>
+                            <th>Vé bán</th>
+                            <th>Doanh thu</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model.StaffPerformance.Count == 0)
+                        {
+                            <tr>
+                                <td colspan="3" class="text-secondary">Không có dữ liệu trong khoảng thời gian đã chọn.</td>
+                            </tr>
+                        }
+                        else
+                        {
+                            @foreach (var staff in Model.StaffPerformance)
+                            {
+                                <tr>
+                                    <td><strong>@staff.StaffName</strong></td>
+                                    <td>@staff.TicketsSold</td>
+                                    <td>@($"{staff.Revenue:N0} đ")</td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+</div>

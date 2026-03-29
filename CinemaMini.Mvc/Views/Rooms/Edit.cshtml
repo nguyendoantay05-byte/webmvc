@@ -1,0 +1,54 @@
+@model RoomFormViewModel
+@{
+    ViewData["Title"] = "Cập nhật phòng";
+}
+
+<section class="page-hero mb-4">
+    <div>
+        <h1 class="page-title">Cập nhật phòng</h1>
+    </div>
+    <div class="page-hero-actions">
+        <a asp-action="Index" class="btn btn-outline-light">Quay lại danh sách</a>
+    </div>
+</section>
+
+<section class="surface-card">
+    <form asp-action="Edit" method="post" class="row g-3">
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+        <div class="col-md-6">
+            <label asp-for="Name" class="form-label"></label>
+            <input asp-for="Name" class="form-control" />
+            <span asp-validation-for="Name" class="text-danger small"></span>
+        </div>
+        <div class="col-md-3">
+            <label asp-for="RowCount" class="form-label"></label>
+            <input asp-for="RowCount" class="form-control" />
+            <span asp-validation-for="RowCount" class="text-danger small"></span>
+        </div>
+        <div class="col-md-3">
+            <label asp-for="ColumnCount" class="form-label"></label>
+            <input asp-for="ColumnCount" class="form-control" />
+            <span asp-validation-for="ColumnCount" class="text-danger small"></span>
+        </div>
+        <div class="col-12">
+            <label asp-for="MaintenanceSeatCodes" class="form-label"></label>
+            <input asp-for="MaintenanceSeatCodes" class="form-control" placeholder="Ví dụ: A1, A2, B6" />
+            <div class="form-text">Nếu phòng đã có lịch chiếu, bạn không nên đổi số hàng hoặc số cột.</div>
+            <span asp-validation-for="MaintenanceSeatCodes" class="text-danger small"></span>
+        </div>
+        <div class="col-12">
+            <div class="form-check form-switch">
+                <input asp-for="IsActive" class="form-check-input" />
+                <label asp-for="IsActive" class="form-check-label"></label>
+            </div>
+        </div>
+        <div class="col-12 d-flex gap-2">
+            <button type="submit" class="btn btn-primary">Lưu cập nhật</button>
+            <a asp-action="Index" class="btn btn-outline-light">Hủy</a>
+        </div>
+    </form>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,165 @@
+@model StaffTicketsPageViewModel
+@{
+    ViewData["Title"] = "Vé đã bán hôm nay";
+}
+
+<section class="page-hero mb-4">
+    <div>
+        <h1 class="page-title">Vé đã bán trong ngày</h1>
+    </div>
+</section>
+
+<section class="surface-card mb-4">
+    <div class="dashboard-panel-head">
+        <div>
+            <h2>Tra cứu vé đã bán trong ngày</h2>
+        </div>
+    </div>
+
+    <form asp-action="Tickets" method="get" class="row g-3 align-items-end">
+        <div class="col-md-4 col-xl-2">
+            <label class="form-label" for="Date">Ngày</label>
+            <input id="Date" name="Date" type="date" value="@Model.Filter.Date" class="form-control" />
+        </div>
+        <div class="col-md-4 col-xl-2">
+            <label class="form-label" for="TicketCode">Mã vé</label>
+            <input id="TicketCode" name="TicketCode" value="@Model.Filter.TicketCode" class="form-control" placeholder="VE..." />
+        </div>
+        <div class="col-md-4 col-xl-2">
+            <label class="form-label" for="Phone">Số điện thoại</label>
+            <input id="Phone" name="Phone" value="@Model.Filter.Phone" class="form-control" />
+        </div>
+        <div class="col-md-4 col-xl-2">
+            <label class="form-label" for="MovieId">Phim</label>
+            <select id="MovieId" name="MovieId" class="form-select">
+                <option value="">Tất cả phim</option>
+                @foreach (var movie in Model.MovieOptions)
+                {
+                    if (movie.Selected)
+                    {
+                        <option value="@movie.Value" selected>@movie.Text</option>
+                    }
+                    else
+                    {
+                        <option value="@movie.Value">@movie.Text</option>
+                    }
+                }
+            </select>
+        </div>
+        <div class="col-md-4 col-xl-2">
+            <label class="form-label" for="PaymentMethod">Thanh toán</label>
+            <select id="PaymentMethod" name="PaymentMethod" class="form-select">
+                <option value="">Tất cả</option>
+                @if (Model.Filter.PaymentMethod == "Cash")
+                {
+                    <option value="Cash" selected>Tiền mặt</option>
+                }
+                else
+                {
+                    <option value="Cash">Tiền mặt</option>
+                }
+                @if (Model.Filter.PaymentMethod == "Transfer")
+                {
+                    <option value="Transfer" selected>Chuyển khoản</option>
+                }
+                else
+                {
+                    <option value="Transfer">Chuyển khoản</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-4 col-xl-2">
+            <label class="form-label" for="Status">Trạng thái</label>
+            <select id="Status" name="Status" class="form-select">
+                <option value="">Tất cả</option>
+                @if (Model.Filter.Status == "Paid")
+                {
+                    <option value="Paid" selected>Đã thanh toán</option>
+                }
+                else
+                {
+                    <option value="Paid">Đã thanh toán</option>
+                }
+                @if (Model.Filter.Status == "Cancelled")
+                {
+                    <option value="Cancelled" selected>Đã hủy</option>
+                }
+                else
+                {
+                    <option value="Cancelled">Đã hủy</option>
+                }
+            </select>
+        </div>
+        <div class="col-12 d-flex gap-2">
+            <button type="submit" class="btn btn-primary">Lọc vé</button>
+            <a asp-action="Tickets" class="btn btn-outline-light">Đặt lại</a>
+        </div>
+    </form>
+</section>
+
+<section class="surface-card">
+    <div class="dashboard-panel-head">
+        <div>
+            <h2>Danh sách vé của nhân viên</h2>
+        </div>
+    </div>
+
+    @if (Model.Tickets.Count == 0)
+    {
+        <div class="empty-state">Chưa có vé nào phù hợp với bộ lọc hiện tại.</div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table app-table align-middle">
+                <thead>
+                    <tr>
+                        <th>Mã vé</th>
+                        <th>Phim / suất</th>
+                        <th>Phòng / ghế</th>
+                        <th>Khách hàng</th>
+                        <th>Thanh toán</th>
+                        <th>Trạng thái</th>
+                        <th>Thời gian</th>
+                        <th class="text-end">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var ticket in Model.Tickets)
+                    {
+                        <tr>
+                            <td><strong>@ticket.TicketCode</strong></td>
+                            <td>
+                                <div>@ticket.MovieTitle</div>
+                                <small class="text-secondary">@ticket.StartAt.ToString("dd/MM/yyyy HH:mm")</small>
+                            </td>
+                            <td>@ticket.RoomName / @ticket.SeatCode</td>
+                            <td>
+                                <div>@ticket.CustomerName</div>
+                                <small class="text-secondary">@ticket.PhoneNumber</small>
+                            </td>
+                            <td>
+                                <div>@($"{ticket.Amount:N0} đ")</div>
+                                <small class="text-secondary">@ticket.PaymentMethodText</small>
+                            </td>
+                            <td>@ticket.StatusText</td>
+                            <td>@ticket.SoldAtUtc.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
+                            <td class="text-end">
+                                <div class="d-inline-flex gap-2 flex-wrap justify-content-end">
+                                    <a class="btn btn-sm btn-outline-light" asp-action="Print" asp-route-code="@ticket.TicketCode">In vé</a>
+                                    @if (ticket.CanCancel)
+                                    {
+                                        <form asp-action="CancelTicket" asp-route-id="@ticket.Id" method="post" class="d-inline">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('Hủy vé này?');">Hủy vé</button>
+                                        </form>
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

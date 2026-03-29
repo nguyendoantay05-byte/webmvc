@@ -1,0 +1,49 @@
+@model LoginViewModel
+@{
+    ViewData["Title"] = "Đăng nhập";
+}
+
+<section class="row justify-content-center">
+    <div class="col-12 col-xl-11">
+        <div class="row g-4 align-items-stretch">
+            <div class="col-lg-6">
+                <div class="surface-card login-showcase h-100">
+                    <h1 class="display-5 fw-semibold mb-3">Đăng nhập hệ thống quản trị rạp chiếu phim.</h1>
+                    <div class="credential-card mt-4">
+                        <div><strong>Admin:</strong> admin / admin123</div>
+                        <div><strong>Nhân viên:</strong> staff01 / staff123</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-5 ms-lg-auto">
+                <div class="surface-card login-card">
+                    <div class="mb-4">
+                        <h2 class="h3 mt-2 mb-2">Chào mừng quay lại</h2>
+                    </div>
+
+                    <form asp-action="Login" method="post" novalidate>
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+                        <div class="mb-3">
+                            <label asp-for="Username" class="form-label"></label>
+                            <input asp-for="Username" class="form-control form-control-lg" autocomplete="username" />
+                            <span asp-validation-for="Username" class="text-danger small"></span>
+                        </div>
+
+                        <div class="mb-4">
+                            <label asp-for="Password" class="form-label"></label>
+                            <input asp-for="Password" class="form-control form-control-lg" autocomplete="current-password" />
+                            <span asp-validation-for="Password" class="text-danger small"></span>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary btn-lg w-100">Đăng nhập</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

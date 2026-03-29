@@ -1,0 +1,58 @@
+@model StaffAccountIndexViewModel
+@{
+    ViewData["Title"] = "Tài khoản nhân viên";
+}
+
+<section class="page-hero mb-4">
+    <div>
+        <h1 class="page-title">Tài khoản nhân viên</h1>
+    </div>
+    <div class="page-hero-actions">
+        <a asp-action="Create" class="btn btn-primary">Tạo tài khoản nhân viên</a>
+    </div>
+</section>
+
+<section class="surface-card">
+    @if (Model.StaffAccounts.Count == 0)
+    {
+        <div class="empty-state">Chưa có tài khoản nhân viên nào.</div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table app-table align-middle">
+                <thead>
+                    <tr>
+                        <th>Họ tên</th>
+                        <th>Tên đăng nhập</th>
+                        <th>Trạng thái</th>
+                        <th class="text-end">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var staff in Model.StaffAccounts)
+                    {
+                        <tr>
+                            <td><strong>@staff.FullName</strong></td>
+                            <td>@staff.Username</td>
+                            <td>
+                                <span class="badge rounded-pill @(staff.IsActive ? "text-bg-success" : "text-bg-secondary")">
+                                    @(staff.IsActive ? "Đang hoạt động" : "Đang khóa")
+                                </span>
+                            </td>
+                            <td class="text-end">
+                                <div class="d-inline-flex gap-2">
+                                    <a asp-action="Edit" asp-route-id="@staff.Id" class="btn btn-sm btn-outline-light">Sửa</a>
+                                    <form asp-action="Toggle" asp-route-id="@staff.Id" method="post" class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="btn btn-sm btn-outline-light">Đổi trạng thái</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

@@ -1,0 +1,81 @@
+@model ShowtimeIndexViewModel
+@{
+    ViewData["Title"] = "Lịch chiếu";
+}
+
+<section class="page-hero mb-4">
+    <div>
+        <h1 class="page-title">Lịch chiếu</h1>
+    </div>
+    <div class="page-hero-actions">
+        <a asp-action="Create" class="btn btn-primary">Tạo lịch chiếu</a>
+    </div>
+</section>
+
+<section class="surface-card mb-4">
+    <form asp-action="Index" method="get" class="row g-3 align-items-end">
+        <div class="col-md-6">
+            <label class="form-label" for="showtimeSearch">Từ khóa</label>
+            <input id="showtimeSearch" name="Search" value="@Model.Filter.Search" class="form-control" placeholder="Tên phim hoặc phòng..." />
+        </div>
+        <div class="col-md-4">
+            <label class="form-label" for="showtimeStatus">Trạng thái</label>
+            <select id="showtimeStatus" name="Status" class="form-select">
+                <option value="all" selected="@(Model.Filter.Status == "all")">Tất cả</option>
+                <option value="upcoming" selected="@(Model.Filter.Status == "upcoming")">Sắp chiếu</option>
+                <option value="onsale" selected="@(Model.Filter.Status == "onsale")">Mở bán</option>
+                <option value="closed" selected="@(Model.Filter.Status == "closed")">Đã đóng</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-primary w-100">Lọc</button>
+        </div>
+    </form>
+</section>
+
+<section class="surface-card">
+    @if (Model.Showtimes.Count == 0)
+    {
+        <div class="empty-state">Chưa có lịch chiếu nào phù hợp.</div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table app-table align-middle">
+                <thead>
+                    <tr>
+                        <th>Phim</th>
+                        <th>Phòng</th>
+                        <th>Ngày giờ</th>
+                        <th>Giá vé</th>
+                        <th>Trạng thái</th>
+                        <th>Đã bán</th>
+                        <th class="text-end">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var showtime in Model.Showtimes)
+                    {
+                        <tr>
+                            <td><strong>@showtime.MovieTitle</strong></td>
+                            <td>@showtime.RoomName</td>
+                            <td>@showtime.StartAt.ToString("dd/MM/yyyy HH:mm")</td>
+                            <td>@($"{showtime.BasePrice:N0} đ")</td>
+                            <td><span class="dashboard-status-pill">@showtime.StatusText</span></td>
+                            <td>@showtime.SoldCount</td>
+                            <td class="text-end">
+                                <div class="d-inline-flex gap-2">
+                                    <a asp-action="Edit" asp-route-id="@showtime.Id" class="btn btn-sm btn-outline-light">Sửa</a>
+                                    <form asp-action="Delete" asp-route-id="@showtime.Id" method="post" class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('Xóa lịch chiếu này?');">Xóa</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

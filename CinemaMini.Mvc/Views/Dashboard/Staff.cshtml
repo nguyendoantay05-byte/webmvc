@@ -1,0 +1,11 @@
+@model StaffDashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard Nhân viên";
+}
+
+<section class="surface-card">
+    <div class="empty-state">
+        Trang này đã được chuyển sang màn nhân viên mới.
+        <a asp-controller="Staff" asp-action="Index" class="btn btn-primary mt-3">Mở dashboard nhân viên</a>
+    </div>
+</section>

@@ -1,0 +1,93 @@
+@model TicketIndexViewModel
+@{
+    ViewData["Title"] = "Danh sách vé";
+}
+
+<section class="page-hero mb-4">
+    <div>
+        <h1 class="page-title">Danh sách vé</h1>
+    </div>
+</section>
+
+<section class="surface-card mb-4">
+    <form asp-action="Index" method="get" class="row g-3 align-items-end">
+        <div class="col-md-6">
+            <label class="form-label" for="ticketSearch">Từ khóa</label>
+            <input id="ticketSearch" name="Search" value="@Model.Filter.Search" class="form-control" placeholder="Mã vé, khách hàng, số điện thoại..." />
+        </div>
+        <div class="col-md-3">
+            <label class="form-label" for="ticketStatus">Trạng thái</label>
+            <select id="ticketStatus" name="Status" class="form-select">
+                <option value="all" selected="@(Model.Filter.Status == "all")">Tất cả</option>
+                <option value="paid" selected="@(Model.Filter.Status == "paid")">Đã thanh toán</option>
+                <option value="cancelled" selected="@(Model.Filter.Status == "cancelled")">Đã hủy</option>
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label" for="ticketPayment">Thanh toán</label>
+            <select id="ticketPayment" name="PaymentMethod" class="form-select">
+                <option value="all" selected="@(Model.Filter.PaymentMethod == "all")">Tất cả</option>
+                <option value="cash" selected="@(Model.Filter.PaymentMethod == "cash")">Tiền mặt</option>
+                <option value="transfer" selected="@(Model.Filter.PaymentMethod == "transfer")">Chuyển khoản</option>
+            </select>
+        </div>
+        <div class="col-12 d-flex gap-2">
+            <button type="submit" class="btn btn-primary">Lọc</button>
+            <a asp-action="Index" class="btn btn-outline-light">Làm mới</a>
+        </div>
+    </form>
+</section>
+
+<section class="surface-card">
+    @if (Model.Tickets.Count == 0)
+    {
+        <div class="empty-state">Chưa có vé nào phù hợp với bộ lọc hiện tại.</div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table app-table align-middle">
+                <thead>
+                    <tr>
+                        <th>Mã vé</th>
+                        <th>Phim</th>
+                        <th>Suất chiếu</th>
+                        <th>Ghế</th>
+                        <th>Khách hàng</th>
+                        <th>Thanh toán</th>
+                        <th>Trạng thái</th>
+                        <th>Nhân viên</th>
+                        <th class="text-end">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var ticket in Model.Tickets)
+                    {
+                        <tr>
+                            <td><strong>@ticket.TicketCode</strong></td>
+                            <td>@ticket.MovieTitle</td>
+                            <td>@ticket.StartAt.ToString("dd/MM/yyyy HH:mm")</td>
+                            <td>@ticket.SeatCode</td>
+                            <td>
+                                <div>@ticket.CustomerName</div>
+                                <div class="text-secondary small">@ticket.PhoneNumber</div>
+                            </td>
+                            <td>@ticket.PaymentMethodText</td>
+                            <td>@ticket.StatusText</td>
+                            <td>@ticket.SoldByName</td>
+                            <td class="text-end">
+                                @if (ticket.CanCancel)
+                                {
+                                    <form asp-action="Cancel" asp-route-id="@ticket.Id" method="post" class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('Hủy vé này?');">Hủy vé</button>
+                                    </form>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

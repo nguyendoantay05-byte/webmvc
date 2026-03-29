@@ -1,0 +1,171 @@
+@model StaffSalesPageViewModel
+@{
+    ViewData["Title"] = "Bán vé tại quầy";
+    var selectedSeatCount = Model.Form.SeatCodes.Count(code => !string.IsNullOrWhiteSpace(code));
+}
+
+<section class="page-hero mb-4">
+    <div>
+        <h1 class="page-title">Bán vé tại quầy</h1>
+    </div>
+</section>
+
+<section class="surface-card mb-4 sales-picker-card">
+    <div class="dashboard-panel-head">
+        <div>
+            <h2>Chọn lịch chiếu để bán vé</h2>
+        </div>
+    </div>
+
+    <form method="get" asp-action="Sales" class="sales-picker-form">
+        <label class="sales-picker-field" for="showtimeId">
+            <span class="form-label">Lịch chiếu</span>
+            <select id="showtimeId" name="showtimeId" class="form-select">
+                <option value="">Chọn lịch chiếu</option>
+                @foreach (var showtime in Model.Showtimes)
+                {
+                    if (Model.Form.ShowtimeId == showtime.Id)
+                    {
+                        <option value="@showtime.Id" selected>@($"{showtime.MovieTitle} | {showtime.RoomName} | {showtime.StartAt:HH:mm dd/M/yy}")</option>
+                    }
+                    else
+                    {
+                        <option value="@showtime.Id">@($"{showtime.MovieTitle} | {showtime.RoomName} | {showtime.StartAt:HH:mm dd/M/yy}")</option>
+                    }
+                }
+            </select>
+        </label>
+        <button type="submit" class="btn btn-primary sales-picker-button">Xem sơ đồ ghế</button>
+    </form>
+</section>
+
+@if (Model.SelectedShowtime is null)
+{
+    <section class="surface-card">
+        <div class="empty-state">Hãy chọn một lịch chiếu để bắt đầu bán vé.</div>
+    </section>
+}
+else
+{
+    <section class="surface-card sales-showtime-card">
+        <div class="showtime-summary">
+            <div>
+                <h2 class="showtime-title">@Model.SelectedShowtime.MovieTitle</h2>
+                <p class="showtime-meta">
+                    @Model.SelectedShowtime.RoomName |
+                    @Model.SelectedShowtime.StartAt.ToString("HH:mm dd/M/yy") |
+                    @($"{Model.SelectedShowtime.BasePrice:N0} đ")
+                </p>
+            </div>
+            <span class="dashboard-status-pill">@Model.SelectedShowtime.StatusText</span>
+        </div>
+
+        @if (!Model.CanSell)
+        {
+            <div class="alert alert-warning mb-4">
+                Chỉ lịch chiếu ở trạng thái <strong>Mở bán</strong> mới có thể bán vé tại quầy.
+            </div>
+        }
+
+        <form asp-action="CreateSale" method="post">
+            @Html.AntiForgeryToken()
+            <input asp-for="Form.ShowtimeId" type="hidden" />
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+            <div class="sales-layout">
+                <div class="seat-grid-card">
+                    <div class="seat-legend">
+                        <span class="legend-item"><span class="legend-box available"></span> Còn trống</span>
+                        <span class="legend-item"><span class="legend-box sold"></span> Đã bán</span>
+                        <span class="legend-item"><span class="legend-box maintenance"></span> Bảo trì</span>
+                    </div>
+
+                    <div class="seat-grid">
+                        @foreach (var row in Model.SeatRows)
+                        {
+                            <div class="seat-row">
+                                <span class="row-label">@row.RowLabel</span>
+                                <div class="seat-row-seats">
+                                    @foreach (var seat in row.Seats)
+                                    {
+                                        var seatClass = seat.IsSold ? "sold" : seat.IsMaintenance ? "maintenance" : "available";
+                                        var isDisabled = !Model.CanSell || seat.IsSold || seat.IsMaintenance;
+                                        <label class="seat-option @seatClass @(seat.IsSelected ? "selected" : null)">
+                                            @if (seat.IsSelected && isDisabled)
+                                            {
+                                                <input type="checkbox" name="Form.SeatCodes" value="@seat.SeatCode" checked disabled />
+                                            }
+                                            else if (seat.IsSelected)
+                                            {
+                                                <input type="checkbox" name="Form.SeatCodes" value="@seat.SeatCode" checked />
+                                            }
+                                            else if (isDisabled)
+                                            {
+                                                <input type="checkbox" name="Form.SeatCodes" value="@seat.SeatCode" disabled />
+                                            }
+                                            else
+                                            {
+                                                <input type="checkbox" name="Form.SeatCodes" value="@seat.SeatCode" />
+                                            }
+                                            <span>@seat.SeatCode</span>
+                                        </label>
+                                    }
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                <aside class="seat-form-card">
+                    <div class="seat-form-head">
+                        <h3>Thông tin khách hàng</h3>
+                        @if (selectedSeatCount > 0)
+                        {
+                            <p>@($"Đã chọn {selectedSeatCount} ghế.")</p>
+                        }
+                    </div>
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label asp-for="Form.CustomerName" class="form-label"></label>
+                            <input asp-for="Form.CustomerName" class="form-control" />
+                            <span asp-validation-for="Form.CustomerName" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Form.Phone" class="form-label"></label>
+                            <input asp-for="Form.Phone" class="form-control" />
+                            <span asp-validation-for="Form.Phone" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Form.Email" class="form-label"></label>
+                            <input asp-for="Form.Email" class="form-control" />
+                            <span asp-validation-for="Form.Email" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Form.PaymentMethod" class="form-label"></label>
+                            <select asp-for="Form.PaymentMethod" class="form-select">
+                                <option value="Cash">Tiền mặt</option>
+                                <option value="Transfer">Chuyển khoản</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-actions mt-4">
+                        @if (Model.CanSell)
+                        {
+                            <button type="submit" class="btn btn-primary">Tạo vé</button>
+                        }
+                        else
+                        {
+                            <button type="submit" class="btn btn-primary" disabled>Tạo vé</button>
+                        }
+                    </div>
+                </aside>
+            </div>
+        </form>
+    </section>
+}
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

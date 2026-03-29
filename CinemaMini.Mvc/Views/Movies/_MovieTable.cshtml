@@ -1,0 +1,115 @@
+@using System.Text.RegularExpressions
+@model MovieIndexViewModel
+@{
+    string PageUrl(int page) => Url.Action("Index", new
+    {
+        Search = Model.Filter.Search,
+        Genre = Model.Filter.Genre,
+        Status = Model.Filter.Status,
+        Page = page,
+        PageSize = Model.Filter.PageSize,
+    }) ?? "#";
+
+    string ToPlainText(string html)
+    {
+        var withoutTags = Regex.Replace(html ?? string.Empty, "<.*?>", string.Empty);
+        return withoutTags.Length > 140 ? $"{withoutTags[..140]}..." : withoutTags;
+    }
+
+    var firstPage = Math.Max(1, Model.Filter.Page - 2);
+    var lastPage = Math.Min(Model.TotalPages, Model.Filter.Page + 2);
+}
+
+<section class="surface-card">
+    <div class="d-flex flex-column flex-lg-row justify-content-between gap-3 mb-3">
+        <div>
+            <h2 class="h4 mb-1">Có @Model.TotalCount phim phù hợp</h2>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+            <span class="badge rounded-pill text-bg-dark px-3 py-2">Trang @Model.Filter.Page / @Model.TotalPages</span>
+        </div>
+    </div>
+
+    @if (Model.Movies.Count == 0)
+    {
+        <div class="empty-state">Không có phim nào khớp với bộ lọc hiện tại.</div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table app-table align-middle">
+                <thead>
+                    <tr>
+                        <th style="width: 92px;">Poster</th>
+                        <th>Tên phim</th>
+                        <th>Thể loại</th>
+                        <th>Thời lượng</th>
+                        <th>Mô tả</th>
+                        <th>Trạng thái</th>
+                        <th>Cập nhật</th>
+                        <th class="text-end">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var movie in Model.Movies)
+                    {
+                        <tr>
+                            <td>
+                                <div class="poster-thumb" style="background-image:url('@(string.IsNullOrWhiteSpace(movie.PosterPath) ? "" : movie.PosterPath)')">
+                                    @if (string.IsNullOrWhiteSpace(movie.PosterPath))
+                                    {
+                                        <span>No image</span>
+                                    }
+                                </div>
+                            </td>
+                            <td><strong>@movie.Title</strong></td>
+                            <td>@movie.Genre</td>
+                            <td>@movie.DurationMinutes phút</td>
+                            <td class="text-secondary">@ToPlainText(movie.DescriptionHtml)</td>
+                            <td>
+                                @if (movie.IsActive)
+                                {
+                                    <span class="badge rounded-pill text-bg-success">Đang áp dụng</span>
+                                }
+                                else
+                                {
+                                    <span class="badge rounded-pill text-bg-secondary">Tạm ẩn</span>
+                                }
+                            </td>
+                            <td>@movie.UpdatedAtUtc.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
+                            <td class="text-end">
+                                <div class="d-inline-flex gap-2">
+                                    <a asp-action="Edit" asp-route-id="@movie.Id" class="btn btn-sm btn-outline-light">Sửa</a>
+                                    <form asp-action="Delete" asp-route-id="@movie.Id" method="post" class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('Xóa phim này?');">Xóa</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        @if (Model.TotalPages > 1)
+        {
+            <nav aria-label="Phân trang phim" class="mt-4">
+                <ul class="pagination pagination-sm flex-wrap mb-0">
+                    <li class="page-item @(Model.HasPreviousPage ? null : "disabled")">
+                        <a class="page-link js-movie-page" href="@PageUrl(Math.Max(1, Model.Filter.Page - 1))">Trước</a>
+                    </li>
+                    @for (var page = firstPage; page <= lastPage; page++)
+                    {
+                        <li class="page-item @(page == Model.Filter.Page ? "active" : null)">
+                            <a class="page-link js-movie-page" href="@PageUrl(page)">@(page)</a>
+                        </li>
+                    }
+                    <li class="page-item @(Model.HasNextPage ? null : "disabled")">
+                        <a class="page-link js-movie-page" href="@PageUrl(Math.Min(Model.TotalPages, Model.Filter.Page + 1))">Sau</a>
+                    </li>
+                </ul>
+            </nav>
+        }
+    }
+</section>

@@ -1,0 +1,130 @@
+@using System.Globalization
+@{
+    var currentUser = Context.GetCurrentUser();
+    var currentPath = Context.Request.Path.Value ?? "/";
+    var currentCulture = CultureInfo.CurrentUICulture.Name;
+    var returnUrl = $"{Context.Request.Path}{Context.Request.QueryString}";
+    var isWorkspace = currentUser is not null && !currentPath.StartsWith("/Account/Login", StringComparison.OrdinalIgnoreCase);
+
+    var navItems = new List<(string Label, string Href, bool Active)>();
+    if (currentUser is not null)
+    {
+        if (currentUser.Role == AppRole.Admin)
+        {
+            navItems.Add(("Dashboard", Url.Action("Admin", "Dashboard") ?? "#", currentPath.StartsWith("/Dashboard", StringComparison.OrdinalIgnoreCase)));
+            navItems.Add(("Quản lý phim", Url.Action("Index", "Movies") ?? "#", currentPath.StartsWith("/Movies", StringComparison.OrdinalIgnoreCase)));
+            navItems.Add(("Phòng và ghế", Url.Action("Index", "Rooms") ?? "#", currentPath.StartsWith("/Rooms", StringComparison.OrdinalIgnoreCase)));
+            navItems.Add(("Lịch chiếu", Url.Action("Index", "Showtimes") ?? "#", currentPath.StartsWith("/Showtimes", StringComparison.OrdinalIgnoreCase)));
+            navItems.Add(("Tài khoản nhân viên", Url.Action("Index", "StaffAccounts") ?? "#", currentPath.StartsWith("/StaffAccounts", StringComparison.OrdinalIgnoreCase)));
+            navItems.Add(("Danh sách vé", Url.Action("Index", "Tickets") ?? "#", currentPath.StartsWith("/Tickets", StringComparison.OrdinalIgnoreCase)));
+            navItems.Add(("Thống kê", Url.Action("Index", "Reports") ?? "#", currentPath.StartsWith("/Reports", StringComparison.OrdinalIgnoreCase)));
+            navItems.Add(("Nhật ký hoạt động", Url.Action("Index", "ActivityLogs") ?? "#", currentPath.StartsWith("/ActivityLogs", StringComparison.OrdinalIgnoreCase)));
+        }
+        else
+        {
+            navItems.Add(("Dashboard", Url.Action("Index", "Staff") ?? "#", currentPath.Equals("/staff", StringComparison.OrdinalIgnoreCase)));
+            navItems.Add(("Bán vé tại quầy", Url.Action("Sales", "Staff") ?? "#", currentPath.StartsWith("/staff/sales", StringComparison.OrdinalIgnoreCase)));
+            navItems.Add(("Vé đã bán hôm nay", Url.Action("Tickets", "Staff") ?? "#", currentPath.StartsWith("/staff/tickets", StringComparison.OrdinalIgnoreCase)));
+        }
+    }
+
+    ViewData["Title"] ??= "CinemaMini MVC";
+}
+<!DOCTYPE html>
+<html lang="@currentCulture">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - CinemaMini MVC</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body class="app-body">
+    @if (isWorkspace)
+    {
+        <div class="workspace-shell">
+            <aside class="workspace-sidebar">
+                <a class="sidebar-brand" asp-controller="Dashboard" asp-action="Index">
+                    <span class="sidebar-brand-mark" aria-hidden="true">
+                        <svg class="sidebar-brand-icon" viewBox="0 0 64 64" fill="none">
+                            <path d="M18 22C18 19.791 19.791 18 22 18H42C44.209 18 46 19.791 46 22V25C43.791 25 42 26.791 42 29C42 31.209 43.791 33 46 33V36C46 38.209 44.209 40 42 40H22C19.791 40 18 38.209 18 36V33C20.209 33 22 31.209 22 29C22 26.791 20.209 25 18 25V22Z" class="ticket-shell" />
+                            <path d="M31 21V37" class="ticket-cut" />
+                            <path d="M28 26L37 29L28 32V26Z" class="ticket-play" />
+                            <path d="M24.5 24.5H27.5" class="ticket-detail" />
+                            <path d="M24.5 33.5H27.5" class="ticket-detail" />
+                            <path d="M35 24.5H39.5" class="ticket-detail" />
+                            <path d="M35 33.5H39.5" class="ticket-detail" />
+                        </svg>
+                    </span>
+                    <span class="sidebar-brand-copy">CinemaMini</span>
+                </a>
+
+                <nav class="sidebar-nav" aria-label="Điều hướng chính">
+                    @foreach (var item in navItems)
+                    {
+                        <a href="@item.Href" class="sidebar-link @(item.Active ? "active" : null)">@item.Label</a>
+                    }
+                </nav>
+
+                <div class="sidebar-foot">
+                    <form asp-controller="Preferences" asp-action="SetCulture" method="post" class="sidebar-culture-form">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="returnUrl" value="@returnUrl" />
+                        <select class="form-select culture-select" name="culture" onchange="this.form.submit()">
+                            @if (currentCulture == "vi-VN")
+                            {
+                                <option value="vi-VN" selected>Tiếng Việt</option>
+                            }
+                            else
+                            {
+                                <option value="vi-VN">Tiếng Việt</option>
+                            }
+                            @if (currentCulture == "en-US")
+                            {
+                                <option value="en-US" selected>English</option>
+                            }
+                            else
+                            {
+                                <option value="en-US">English</option>
+                            }
+                        </select>
+                    </form>
+
+                    <div class="sidebar-profile-card">
+                        <strong>@currentUser!.FullName</strong>
+                        <span>@(currentUser.Role == AppRole.Admin ? "Quản trị viên" : "Nhân viên")</span>
+                    </div>
+
+                    <form asp-controller="Account" asp-action="Logout" method="post" class="sidebar-logout">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="btn btn-outline-light w-100">Đăng xuất</button>
+                    </form>
+                </div>
+            </aside>
+
+            <main class="workspace-main">
+                <div class="workspace-content">
+                    @await Html.PartialAsync("_Notice")
+                    @RenderBody()
+                </div>
+            </main>
+        </div>
+    }
+    else
+    {
+        <main class="public-main">
+            <div class="container-xxl py-4 py-lg-5">
+                @await Html.PartialAsync("_Notice")
+                @RenderBody()
+            </div>
+        </main>
+    }
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
+    <script src="~/lib/jquery-validation-unobtrusive/dist/jquery.validate.unobtrusive.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

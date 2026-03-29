@@ -1,0 +1,55 @@
+@model ShowtimeFormPageViewModel
+@{
+    ViewData["Title"] = "Tạo lịch chiếu";
+}
+
+<section class="page-hero mb-4">
+    <div>
+        <h1 class="page-title">Tạo lịch chiếu</h1>
+    </div>
+    <div class="page-hero-actions">
+        <a asp-action="Index" class="btn btn-outline-light">Quay lại danh sách</a>
+    </div>
+</section>
+
+<section class="surface-card">
+    <form asp-action="Create" method="post" class="row g-3">
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+        <div class="col-md-6">
+            <label asp-for="Form.MovieId" class="form-label"></label>
+            <select asp-for="Form.MovieId" asp-items="Model.MovieOptions" class="form-select"></select>
+            <span asp-validation-for="Form.MovieId" class="text-danger small"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="Form.RoomId" class="form-label"></label>
+            <select asp-for="Form.RoomId" asp-items="Model.RoomOptions" class="form-select"></select>
+            <span asp-validation-for="Form.RoomId" class="text-danger small"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="Form.StartAt" class="form-label"></label>
+            <input asp-for="Form.StartAt" type="datetime-local" value="@Model.Form.StartAt.ToString("yyyy-MM-ddTHH:mm")" class="form-control" />
+            <span asp-validation-for="Form.StartAt" class="text-danger small"></span>
+        </div>
+        <div class="col-md-3">
+            <label asp-for="Form.BasePrice" class="form-label"></label>
+            <input asp-for="Form.BasePrice" class="form-control" />
+            <span asp-validation-for="Form.BasePrice" class="text-danger small"></span>
+        </div>
+        <div class="col-md-3">
+            <label asp-for="Form.Status" class="form-label"></label>
+            <select asp-for="Form.Status" class="form-select">
+                <option value="Upcoming">Sắp chiếu</option>
+                <option value="OnSale">Mở bán</option>
+                <option value="Closed">Đã đóng</option>
+            </select>
+        </div>
+        <div class="col-12 d-flex gap-2">
+            <button type="submit" class="btn btn-primary">Tạo lịch chiếu</button>
+            <a asp-action="Index" class="btn btn-outline-light">Hủy</a>
+        </div>
+    </form>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

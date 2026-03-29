@@ -1,9 +1,12 @@
 # Dependencies
 **/node_modules/
+**/bin/
+**/obj/
 
 # Runtime data / local databases
 backend/data/**
 !backend/data/.gitkeep
+CinemaMini.Mvc/App_Data/keys/
 *.db
 *.db-journal
 *.db-wal
@@ -35,6 +38,7 @@ playwright-report/
 # Editor / OS files
 .vscode/
 .idea/
+.vs/
 .history/
 .DS_Store
 Thumbs.db
@@ -44,3 +48,9 @@ desktop.ini
 *.bak
 *.swp
 *~
+
+# Local .NET tooling / caches
+.dotnet/
+.dotnet-home/
+TestResults/
+*.user

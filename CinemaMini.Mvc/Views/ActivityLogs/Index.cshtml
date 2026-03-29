@@ -1,0 +1,68 @@
+@model ActivityLogIndexViewModel
+@{
+    ViewData["Title"] = "Nhật ký hoạt động";
+}
+
+<section class="page-hero mb-4">
+    <div>
+        <h1 class="page-title">Nhật ký hoạt động</h1>
+    </div>
+</section>
+
+<section class="surface-card mb-4">
+    <form asp-action="Index" method="get" class="row g-3 align-items-end">
+        <div class="col-md-8">
+            <label class="form-label" for="logSearch">Từ khóa</label>
+            <input id="logSearch" name="Search" value="@Model.Filter.Search" class="form-control" placeholder="Hành động, mô tả hoặc người thực hiện..." />
+        </div>
+        <div class="col-md-4">
+            <label class="form-label" for="logModule">Module</label>
+            <select id="logModule" name="Module" class="form-select">
+                <option value="all" selected="@(Model.Filter.Module == "all")">Tất cả</option>
+                @foreach (var module in Model.Modules)
+                {
+                    <option value="@module" selected="@(module == Model.Filter.Module)">@module</option>
+                }
+            </select>
+        </div>
+        <div class="col-12 d-flex gap-2">
+            <button type="submit" class="btn btn-primary">Lọc</button>
+            <a asp-action="Index" class="btn btn-outline-light">Làm mới</a>
+        </div>
+    </form>
+</section>
+
+<section class="surface-card">
+    @if (Model.Logs.Count == 0)
+    {
+        <div class="empty-state">Chưa có bản ghi nhật ký nào.</div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table app-table align-middle">
+                <thead>
+                    <tr>
+                        <th>Thời gian</th>
+                        <th>Module</th>
+                        <th>Hành động</th>
+                        <th>Mô tả</th>
+                        <th>Người thực hiện</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var log in Model.Logs)
+                    {
+                        <tr>
+                            <td>@log.CreatedAtUtc.ToLocalTime().ToString("dd/MM/yyyy HH:mm:ss")</td>
+                            <td>@log.Module</td>
+                            <td>@log.Action</td>
+                            <td>@log.Description</td>
+                            <td>@log.ActorName</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

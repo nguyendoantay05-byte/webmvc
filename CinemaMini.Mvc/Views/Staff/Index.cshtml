@@ -1,0 +1,99 @@
+@model StaffDashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard Nhân viên";
+}
+
+<section class="dashboard-head">
+    <div class="dashboard-head-copy">
+        <h1 class="dashboard-title">Ca trực hôm nay</h1>
+    </div>
+    <div class="dashboard-head-profile">
+        <strong>@Model.FullName</strong>
+        <span>@DateTime.Now.ToString("HH:mm dd/M/yy")</span>
+    </div>
+</section>
+
+<section class="dashboard-metrics dashboard-metrics-staff">
+    <article class="dashboard-metric-card">
+        <div class="dashboard-metric-top">
+            <span class="dashboard-metric-label">Vé bán hôm nay</span>
+            <span class="dashboard-metric-accent">01</span>
+        </div>
+        <strong class="dashboard-metric-value">@Model.TicketsSoldToday</strong>
+        <span class="dashboard-metric-note">Tổng số vé nhân viên đã xử lý trong ngày</span>
+    </article>
+
+    <article class="dashboard-metric-card">
+        <div class="dashboard-metric-top">
+            <span class="dashboard-metric-label">Doanh thu hôm nay</span>
+            <span class="dashboard-metric-accent">02</span>
+        </div>
+        <strong class="dashboard-metric-value">@($"{Model.RevenueToday:N0} đ")</strong>
+        <span class="dashboard-metric-note">Tính từ các vé do nhân viên này bán</span>
+    </article>
+
+    <article class="dashboard-metric-card">
+        <div class="dashboard-metric-top">
+            <span class="dashboard-metric-label">Suất chiếu hôm nay</span>
+            <span class="dashboard-metric-accent">03</span>
+        </div>
+        <strong class="dashboard-metric-value">@Model.TodayShowtimes.Count</strong>
+        <span class="dashboard-metric-note">Danh sách suất chiếu để chọn nhanh</span>
+    </article>
+</section>
+
+<section class="surface-card split-panel">
+    <div>
+        <div class="dashboard-panel-head">
+            <div>
+                <h2>Lịch chiếu hôm nay</h2>
+            </div>
+            <a class="btn btn-outline-light btn-sm" asp-controller="Staff" asp-action="Sales">Bán vé ngay</a>
+        </div>
+
+        @if (Model.TodayShowtimes.Count == 0)
+        {
+            <div class="empty-state">Hôm nay chưa có lịch chiếu khả dụng.</div>
+        }
+        else
+        {
+            <div class="list-cards">
+                @foreach (var showtime in Model.TodayShowtimes)
+                {
+                    <a class="list-card" asp-controller="Staff" asp-action="Sales" asp-route-showtimeId="@showtime.Id">
+                        <strong>@showtime.MovieTitle</strong>
+                        <span>@showtime.RoomName | @showtime.StartAt.ToString("HH:mm dd/MM")</span>
+                        <small>@($"{showtime.BasePrice:N0} đ") | @showtime.StatusText</small>
+                    </a>
+                }
+            </div>
+        }
+    </div>
+
+    <div>
+        <div class="dashboard-panel-head">
+            <div>
+                <h2>5 vé gần nhất</h2>
+            </div>
+            <a class="btn btn-outline-light btn-sm" asp-controller="Staff" asp-action="Tickets">Xem toàn bộ</a>
+        </div>
+
+        @if (Model.RecentTickets.Count == 0)
+        {
+            <div class="empty-state">Bạn chưa bán vé nào trong ngày hôm nay.</div>
+        }
+        else
+        {
+            <div class="mini-list">
+                @foreach (var ticket in Model.RecentTickets)
+                {
+                    <div class="mini-item">
+                        <strong>@ticket.TicketCode</strong>
+                        <span>@ticket.MovieTitle - @ticket.SeatCode</span>
+                        <small>@ticket.CustomerName | @($"{ticket.Amount:N0} đ")</small>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</section>

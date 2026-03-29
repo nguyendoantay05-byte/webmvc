@@ -1,0 +1,49 @@
+@model StaffAccountFormViewModel
+@{
+    ViewData["Title"] = "Tạo tài khoản nhân viên";
+}
+
+<section class="page-hero mb-4">
+    <div>
+        <h1 class="page-title">Tạo tài khoản nhân viên</h1>
+    </div>
+    <div class="page-hero-actions">
+        <a asp-action="Index" class="btn btn-outline-light">Quay lại danh sách</a>
+    </div>
+</section>
+
+<section class="surface-card">
+    <form asp-action="Create" method="post" class="row g-3">
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+        <div class="col-md-6">
+            <label asp-for="FullName" class="form-label"></label>
+            <input asp-for="FullName" class="form-control" />
+            <span asp-validation-for="FullName" class="text-danger small"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="Username" class="form-label"></label>
+            <input asp-for="Username" class="form-control" />
+            <span asp-validation-for="Username" class="text-danger small"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="Password" class="form-label"></label>
+            <input asp-for="Password" class="form-control" />
+            <div class="form-text">Nếu để trống, hệ thống sẽ dùng mật khẩu mặc định <code>staff123</code>.</div>
+            <span asp-validation-for="Password" class="text-danger small"></span>
+        </div>
+        <div class="col-12">
+            <div class="form-check form-switch">
+                <input asp-for="IsActive" class="form-check-input" />
+                <label asp-for="IsActive" class="form-check-label"></label>
+            </div>
+        </div>
+        <div class="col-12 d-flex gap-2">
+            <button type="submit" class="btn btn-primary">Tạo tài khoản</button>
+            <a asp-action="Index" class="btn btn-outline-light">Hủy</a>
+        </div>
+    </form>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

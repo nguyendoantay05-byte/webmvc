@@ -1,0 +1,91 @@
+@model MovieFormViewModel
+@{
+    var formTitle = ViewData["FormTitle"] as string ?? "Biểu mẫu phim";
+    var submitLabel = ViewData["SubmitLabel"] as string ?? "Lưu";
+    var cancelUrl = ViewData["CancelUrl"] as string ?? Url.Action("Index", "Movies");
+}
+
+<input asp-for="ExistingPosterPath" type="hidden" />
+
+<section class="page-hero mb-4">
+    <div>
+        <h1 class="page-title">@formTitle</h1>
+    </div>
+    <div class="page-hero-actions">
+        <a href="@cancelUrl" class="btn btn-outline-light">Quay lại danh sách</a>
+    </div>
+</section>
+
+<div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+<div class="row g-4">
+    <div class="col-xl-8">
+        <div class="surface-card h-100">
+            <div class="row g-3">
+                <div class="col-md-7">
+                    <label asp-for="Title" class="form-label"></label>
+                    <input asp-for="Title" class="form-control form-control-lg" />
+                    <span asp-validation-for="Title" class="text-danger small"></span>
+                </div>
+                <div class="col-md-5">
+                    <label asp-for="Genre" class="form-label"></label>
+                    <input asp-for="Genre" class="form-control form-control-lg" />
+                    <span asp-validation-for="Genre" class="text-danger small"></span>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="DurationMinutes" class="form-label"></label>
+                    <input asp-for="DurationMinutes" class="form-control form-control-lg" />
+                    <span asp-validation-for="DurationMinutes" class="text-danger small"></span>
+                </div>
+                <div class="col-md-8">
+                    <label asp-for="DescriptionHtml" class="form-label"></label>
+                    <div class="rich-editor-shell">
+                        <div class="rich-editor-toolbar">
+                            <button class="btn btn-sm btn-outline-light" type="button" data-command="bold"><strong>B</strong></button>
+                            <button class="btn btn-sm btn-outline-light" type="button" data-command="italic"><em>I</em></button>
+                            <button class="btn btn-sm btn-outline-light" type="button" data-command="insertUnorderedList">List</button>
+                            <button class="btn btn-sm btn-outline-light" type="button" data-command="formatBlock" data-value="h3">H3</button>
+                            <button class="btn btn-sm btn-outline-light" type="button" data-command="formatBlock" data-value="p">P</button>
+                        </div>
+                        <div class="rich-editor js-rich-editor"
+                             contenteditable="true"
+                             data-target="DescriptionHtml"
+                             data-placeholder="Nhập mô tả, highlight hoặc ghi chú cho bộ phim...">@Html.Raw(Model.DescriptionHtml)</div>
+                    </div>
+                    <textarea asp-for="DescriptionHtml" class="form-control d-none js-rich-source"></textarea>
+                    <span asp-validation-for="DescriptionHtml" class="text-danger small"></span>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-4">
+        <div class="surface-card h-100">
+            <div class="mb-3">
+                <label asp-for="PosterFile" class="form-label"></label>
+                <input asp-for="PosterFile"
+                       class="form-control"
+                       accept=".jpg,.jpeg,.png,.webp"
+                       data-preview="#posterPreview"
+                       type="file" />
+                <span asp-validation-for="PosterFile" class="text-danger small"></span>
+                <div class="form-text">Cho phép JPG, PNG, WEBP. Kích thước tối đa 3MB.</div>
+            </div>
+
+            <div class="poster-preview @(string.IsNullOrWhiteSpace(Model.ExistingPosterPath) ? "is-empty" : null)"
+                 id="posterPreview"
+                 style="background-image:url('@(Model.ExistingPosterPath ?? "")')">
+                <span class="poster-preview-fallback @(string.IsNullOrWhiteSpace(Model.ExistingPosterPath) ? null : "d-none")">Chưa có ảnh nền</span>
+            </div>
+
+            <div class="form-check form-switch mt-4">
+                <input asp-for="IsActive" class="form-check-input" />
+                <label asp-for="IsActive" class="form-check-label"></label>
+            </div>
+
+            <div class="d-flex gap-2 mt-4">
+                <button type="submit" class="btn btn-primary flex-fill">@submitLabel</button>
+                <a href="@cancelUrl" class="btn btn-outline-light">Hủy</a>
+            </div>
+        </div>
+    </div>
+</div>

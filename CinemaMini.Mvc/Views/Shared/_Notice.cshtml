@@ -1,0 +1,19 @@
+@{
+    var tempType = TempData["NoticeType"] as string;
+    var tempMessage = TempData["NoticeMessage"] as string;
+    var pageType = ViewBag.PageNoticeType as string;
+    var pageMessage = ViewBag.PageNoticeMessage as string;
+    var message = tempMessage ?? pageMessage;
+    var type = tempType ?? pageType ?? "info";
+}
+
+@if (!string.IsNullOrWhiteSpace(message))
+{
+    <div class="alert alert-@type alert-dismissible fade show shadow-sm mb-4" role="alert">
+        <div class="d-flex align-items-start gap-3">
+            <span class="notice-icon">i</span>
+            <div class="flex-grow-1">@message</div>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
+        </div>
+    </div>
+}

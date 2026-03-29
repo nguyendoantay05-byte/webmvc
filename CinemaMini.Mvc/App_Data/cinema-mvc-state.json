@@ -1,0 +1,302 @@
+{
+  "nextMovieId": 4,
+  "nextRoomId": 3,
+  "nextShowtimeId": 4,
+  "nextTicketId": 7,
+  "nextLogId": 13,
+  "users": [
+    {
+      "id": 1,
+      "fullName": "Qu\u1EA3n tr\u1ECB vi\u00EAn CinemaMini",
+      "username": "admin",
+      "passwordHash": "AQAAAAIAAYagAAAAEE2yoCDBE46BbfLfnRjWz4XKjZXjLfDSUfTi8d7nBif7hc4vPfeNBUwA\u002BHoydcpTgQ==",
+      "role": 1,
+      "isActive": true
+    },
+    {
+      "id": 2,
+      "fullName": "V\u00E2n S\u01A1n",
+      "username": "staff01",
+      "passwordHash": "AQAAAAIAAYagAAAAEN6bnLzmMMO5mfu1JruwySK8ax8hZBQFnhYzgLphEPckBBAZehGpTP0vwDia0brbjg==",
+      "role": 2,
+      "isActive": true
+    }
+  ],
+  "movies": [
+    {
+      "id": 1,
+      "title": "\u0110\u1EA5u Tr\u01B0\u1EDDng Sao H\u1ECFa",
+      "genre": "H\u00E0nh \u0111\u1ED9ng",
+      "durationMinutes": 125,
+      "descriptionHtml": "\u003Cp\u003EBom t\u1EA5n khoa h\u1ECDc vi\u1EC5n t\u01B0\u1EDFng d\u00E0nh cho su\u1EA5t chi\u1EBFu t\u1ED1i.\u003C/p\u003E",
+      "posterPath": "/uploads/posters/5b479fea-82d1-4b1c-a6b3-7dbe357c973b--1--5f69873148af44f5883cb3c5e510f46d.jpeg",
+      "isActive": true,
+      "createdAtUtc": "2026-03-21T11:33:50.6794588Z",
+      "updatedAtUtc": "2026-03-29T07:11:47.8457007Z"
+    },
+    {
+      "id": 2,
+      "title": "M\u00F9a H\u00E8 Cu\u1ED1i C\u00F9ng",
+      "genre": "T\u00ECnh c\u1EA3m",
+      "durationMinutes": 102,
+      "descriptionHtml": "\u003Cp\u003EPhim t\u00ECnh c\u1EA3m nh\u1EB9 nh\u00E0ng ph\u00F9 h\u1EE3p khung gi\u1EDD tr\u1EBB.\u003C/p\u003E",
+      "posterPath": "/uploads/posters/9fb0b20c-0723-40de-a35b-72763766dd21-20f71323d69d4c4cb8bf57ac3eb3f788.jpeg",
+      "isActive": true,
+      "createdAtUtc": "2026-03-22T11:33:50.6795587Z",
+      "updatedAtUtc": "2026-03-29T07:11:59.9655977Z"
+    },
+    {
+      "id": 3,
+      "title": "B\u00ED \u1EA8n Trong \u0110\u00EAm",
+      "genre": "Kinh d\u1ECB",
+      "durationMinutes": 98,
+      "descriptionHtml": "\u003Ch3\u003E\u003Cul\u003E\u003Cli\u003ET\u00E1c ph\u1EA9m kinh d\u1ECB \u0111\u01B0\u1EE3c nh\u00E2n vi\u00EAn \u01B0u ti\u00EAn b\u00E1n v\u00E9 bu\u1ED5i t\u1ED1i.\u003C/li\u003E\u003C/ul\u003E\u003C/h3\u003E",
+      "posterPath": "/uploads/posters/4cbe56ff-59dd-4509-962a-be0cf8ce7325-c91afd9dd4d241ee92cff81ca549c8a4.jpeg",
+      "isActive": true,
+      "createdAtUtc": "2026-03-23T11:33:50.6795594Z",
+      "updatedAtUtc": "2026-03-29T07:11:33.0670602Z"
+    }
+  ],
+  "rooms": [
+    {
+      "id": 1,
+      "name": "Ph\u00F2ng 1",
+      "rowCount": 5,
+      "columnCount": 6,
+      "maintenanceSeatCodes": [
+        "A6"
+      ],
+      "isActive": true,
+      "createdAtUtc": "2026-03-17T13:04:44.1776052Z",
+      "updatedAtUtc": "2026-03-25T13:04:44.1776052Z"
+    },
+    {
+      "id": 2,
+      "name": "Ph\u00F2ng 2",
+      "rowCount": 6,
+      "columnCount": 6,
+      "maintenanceSeatCodes": [
+        "F6"
+      ],
+      "isActive": true,
+      "createdAtUtc": "2026-03-18T13:04:44.1776052Z",
+      "updatedAtUtc": "2026-03-25T13:04:44.1776052Z"
+    }
+  ],
+  "showtimes": [
+    {
+      "id": 1,
+      "movieId": 1,
+      "roomId": 1,
+      "startAt": "2026-03-28T09:30:00+07:00",
+      "basePrice": 95000,
+      "status": 2,
+      "createdAtUtc": "2026-03-25T13:04:44.1776052Z",
+      "updatedAtUtc": "2026-03-26T13:04:44.1776052Z"
+    },
+    {
+      "id": 2,
+      "movieId": 2,
+      "roomId": 2,
+      "startAt": "2026-03-28T14:00:00+07:00",
+      "basePrice": 85000,
+      "status": 2,
+      "createdAtUtc": "2026-03-25T13:04:44.1776052Z",
+      "updatedAtUtc": "2026-03-26T13:04:44.1776052Z"
+    },
+    {
+      "id": 3,
+      "movieId": 3,
+      "roomId": 1,
+      "startAt": "2026-03-29T19:30:00+07:00",
+      "basePrice": 105000,
+      "status": 1,
+      "createdAtUtc": "2026-03-26T13:04:44.1776052Z",
+      "updatedAtUtc": "2026-03-26T13:04:44.1776052Z"
+    }
+  ],
+  "tickets": [
+    {
+      "id": 1,
+      "ticketCode": "CM-0001",
+      "showtimeId": 1,
+      "seatCode": "A1",
+      "customerName": "Nguy\u1EC5n Minh",
+      "phoneNumber": "0901000001",
+      "customerEmail": null,
+      "paymentMethod": 1,
+      "status": 1,
+      "soldByUserId": 2,
+      "amount": 95000,
+      "soldAtUtc": "2026-03-27T03:04:44.1776052Z"
+    },
+    {
+      "id": 2,
+      "ticketCode": "CM-0002",
+      "showtimeId": 1,
+      "seatCode": "A2",
+      "customerName": "Tr\u1EA7n H\u00E0",
+      "phoneNumber": "0901000002",
+      "customerEmail": null,
+      "paymentMethod": 2,
+      "status": 1,
+      "soldByUserId": 2,
+      "amount": 95000,
+      "soldAtUtc": "2026-03-27T05:04:44.1776052Z"
+    },
+    {
+      "id": 3,
+      "ticketCode": "VE272045593003",
+      "showtimeId": 1,
+      "seatCode": "B1",
+      "customerName": "Kh\u00E1ch Demo",
+      "phoneNumber": "0999000123",
+      "customerEmail": "demo@example.com",
+      "paymentMethod": 1,
+      "status": 2,
+      "soldByUserId": 2,
+      "amount": 95000,
+      "soldAtUtc": "2026-03-27T13:45:25.6926118Z"
+    },
+    {
+      "id": 4,
+      "ticketCode": "VE272055164004",
+      "showtimeId": 2,
+      "seatCode": "C3",
+      "customerName": "T\u00C2y",
+      "phoneNumber": "232323",
+      "customerEmail": "nguyendoantay05@gmail.com",
+      "paymentMethod": 1,
+      "status": 1,
+      "soldByUserId": 2,
+      "amount": 85000,
+      "soldAtUtc": "2026-03-27T13:55:07.5237853Z"
+    },
+    {
+      "id": 5,
+      "ticketCode": "VE291316972005",
+      "showtimeId": 2,
+      "seatCode": "B6",
+      "customerName": "h\u1EAFc",
+      "phoneNumber": "112233",
+      "customerEmail": "nguyendoantay05@gmail.com",
+      "paymentMethod": 1,
+      "status": 1,
+      "soldByUserId": 2,
+      "amount": 85000,
+      "soldAtUtc": "2026-03-29T06:16:25.4307149Z"
+    },
+    {
+      "id": 6,
+      "ticketCode": "VE291408103006",
+      "showtimeId": 1,
+      "seatCode": "C4",
+      "customerName": "V\u00E2n V\u1EADn",
+      "phoneNumber": "11223344",
+      "customerEmail": "nguyendoantay05@gmail.com",
+      "paymentMethod": 1,
+      "status": 1,
+      "soldByUserId": 2,
+      "amount": 95000,
+      "soldAtUtc": "2026-03-29T07:08:16.938791Z"
+    }
+  ],
+  "activityLogs": [
+    {
+      "id": 1,
+      "module": "Kh\u1EDFi t\u1EA1o",
+      "action": "Seed",
+      "description": "\u0110\u00E3 t\u1EA1o d\u1EEF li\u1EC7u m\u1EABu ban \u0111\u1EA7u cho h\u1EC7 th\u1ED1ng.",
+      "actorName": "System",
+      "createdAtUtc": "2026-03-26T13:04:44.1776052Z"
+    },
+    {
+      "id": 2,
+      "module": "V\u00E9",
+      "action": "B\u00E1n v\u00E9",
+      "description": "\u0110\u00E3 b\u00E1n 1 v\u00E9 cho l\u1ECBch chi\u1EBFu \u0110\u1EA5u Tr\u01B0\u1EDDng Sao H\u1ECFa - Ph\u00F2ng 1 - 28/03/2026 09:30: VE272045593003.",
+      "actorName": "Nh\u00E2n vi\u00EAn L\u00EA Thu",
+      "createdAtUtc": "2026-03-27T13:45:25.6929692Z"
+    },
+    {
+      "id": 3,
+      "module": "V\u00E9",
+      "action": "H\u1EE7y v\u00E9",
+      "description": "Nh\u00E2n vi\u00EAn \u0111\u00E3 h\u1EE7y v\u00E9 VE272045593003.",
+      "actorName": "Nh\u00E2n vi\u00EAn L\u00EA Thu",
+      "createdAtUtc": "2026-03-27T13:45:25.8238108Z"
+    },
+    {
+      "id": 4,
+      "module": "V\u00E9",
+      "action": "B\u00E1n v\u00E9",
+      "description": "\u0110\u00E3 b\u00E1n 1 v\u00E9 cho l\u1ECBch chi\u1EBFu M\u00F9a H\u00E8 Cu\u1ED1i C\u00F9ng - Ph\u00F2ng 2 - 28/03/2026 14:00: VE272055164004.",
+      "actorName": "Nh\u00E2n vi\u00EAn L\u00EA Thu",
+      "createdAtUtc": "2026-03-27T13:55:07.5243858Z"
+    },
+    {
+      "id": 5,
+      "module": "V\u00E9",
+      "action": "B\u00E1n v\u00E9",
+      "description": "\u0110\u00E3 b\u00E1n 1 v\u00E9 cho l\u1ECBch chi\u1EBFu M\u00F9a H\u00E8 Cu\u1ED1i C\u00F9ng - Ph\u00F2ng 2 - 28/03/2026 14:00: VE291316972005.",
+      "actorName": "Nh\u00E2n vi\u00EAn L\u00EA Thu",
+      "createdAtUtc": "2026-03-29T06:16:25.4314589Z"
+    },
+    {
+      "id": 6,
+      "module": "Nh\u00E2n s\u1EF1",
+      "action": "C\u1EADp nh\u1EADt",
+      "description": "\u0110\u00E3 c\u1EADp nh\u1EADt t\u00E0i kho\u1EA3n nh\u00E2n vi\u00EAn staff01.",
+      "actorName": "Qu\u1EA3n tr\u1ECB vi\u00EAn CinemaMini",
+      "createdAtUtc": "2026-03-29T06:30:09.6313431Z"
+    },
+    {
+      "id": 7,
+      "module": "Nh\u00E2n s\u1EF1",
+      "action": "C\u1EADp nh\u1EADt",
+      "description": "\u0110\u00E3 c\u1EADp nh\u1EADt t\u00E0i kho\u1EA3n nh\u00E2n vi\u00EAn staff01.",
+      "actorName": "Qu\u1EA3n tr\u1ECB vi\u00EAn CinemaMini",
+      "createdAtUtc": "2026-03-29T07:00:57.7193475Z"
+    },
+    {
+      "id": 8,
+      "module": "Nh\u00E2n s\u1EF1",
+      "action": "C\u1EADp nh\u1EADt",
+      "description": "\u0110\u00E3 c\u1EADp nh\u1EADt t\u00E0i kho\u1EA3n nh\u00E2n vi\u00EAn staff01.",
+      "actorName": "Qu\u1EA3n tr\u1ECB vi\u00EAn CinemaMini",
+      "createdAtUtc": "2026-03-29T07:07:14.6745869Z"
+    },
+    {
+      "id": 9,
+      "module": "V\u00E9",
+      "action": "B\u00E1n v\u00E9",
+      "description": "\u0110\u00E3 b\u00E1n 1 v\u00E9 cho l\u1ECBch chi\u1EBFu \u0110\u1EA5u Tr\u01B0\u1EDDng Sao H\u1ECFa - Ph\u00F2ng 1 - 28/03/2026 09:30: VE291408103006.",
+      "actorName": "V\u00E2n S\u01A1n",
+      "createdAtUtc": "2026-03-29T07:08:16.9398512Z"
+    },
+    {
+      "id": 10,
+      "module": "Phim",
+      "action": "C\u1EADp nh\u1EADt",
+      "description": "\u0110\u00E3 c\u1EADp nh\u1EADt phim B\u00ED \u1EA8n Trong \u0110\u00EAm.",
+      "actorName": "Qu\u1EA3n tr\u1ECB vi\u00EAn CinemaMini",
+      "createdAtUtc": "2026-03-29T07:11:33.0670655Z"
+    },
+    {
+      "id": 11,
+      "module": "Phim",
+      "action": "C\u1EADp nh\u1EADt",
+      "description": "\u0110\u00E3 c\u1EADp nh\u1EADt phim \u0110\u1EA5u Tr\u01B0\u1EDDng Sao H\u1ECFa.",
+      "actorName": "Qu\u1EA3n tr\u1ECB vi\u00EAn CinemaMini",
+      "createdAtUtc": "2026-03-29T07:11:47.8457039Z"
+    },
+    {
+      "id": 12,
+      "module": "Phim",
+      "action": "C\u1EADp nh\u1EADt",
+      "description": "\u0110\u00E3 c\u1EADp nh\u1EADt phim M\u00F9a H\u00E8 Cu\u1ED1i C\u00F9ng.",
+      "actorName": "Qu\u1EA3n tr\u1ECB vi\u00EAn CinemaMini",
+      "createdAtUtc": "2026-03-29T07:11:59.9656027Z"
+    }
+  ]
+}

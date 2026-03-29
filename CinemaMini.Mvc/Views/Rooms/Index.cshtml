@@ -1,0 +1,72 @@
+@model RoomIndexViewModel
+@{
+    ViewData["Title"] = "Phòng và ghế";
+}
+
+<section class="page-hero mb-4">
+    <div>
+        <h1 class="page-title">Phòng và ghế</h1>
+    </div>
+    <div class="page-hero-actions">
+        <a asp-action="Create" class="btn btn-primary">Thêm phòng mới</a>
+    </div>
+</section>
+
+<section class="surface-card">
+    @if (Model.Rooms.Count == 0)
+    {
+        <div class="empty-state">Chưa có phòng nào trong hệ thống.</div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table app-table align-middle">
+                <thead>
+                    <tr>
+                        <th>Phòng</th>
+                        <th>Sơ đồ ghế</th>
+                        <th>Ghế bảo trì</th>
+                        <th>Trạng thái</th>
+                        <th class="text-end">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var room in Model.Rooms)
+                    {
+                        <tr>
+                            <td>
+                                <strong>@room.Name</strong>
+                                <div class="text-secondary small">@room.TotalSeats ghế</div>
+                            </td>
+                            <td>@room.RowCount hàng x @room.ColumnCount cột</td>
+                            <td>
+                                @if (room.MaintenanceSeats == 0)
+                                {
+                                    <span class="text-secondary">Không có</span>
+                                }
+                                else
+                                {
+                                    <span>@string.Join(", ", room.MaintenanceSeatCodes.OrderBy(code => code))</span>
+                                }
+                            </td>
+                            <td>
+                                <span class="badge rounded-pill @(room.IsActive ? "text-bg-success" : "text-bg-secondary")">
+                                    @(room.IsActive ? "Đang hoạt động" : "Tạm dừng")
+                                </span>
+                            </td>
+                            <td class="text-end">
+                                <div class="d-inline-flex gap-2">
+                                    <a asp-action="Edit" asp-route-id="@room.Id" class="btn btn-sm btn-outline-light">Sửa</a>
+                                    <form asp-action="Delete" asp-route-id="@room.Id" method="post" class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('Xóa phòng này?');">Xóa</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

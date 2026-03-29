@@ -1,0 +1,58 @@
+@model MovieIndexViewModel
+@{
+    ViewData["Title"] = "Quản lý phim";
+}
+
+<section class="page-hero mb-4">
+    <div>
+        <h1 class="page-title">Quản lý phim</h1>
+    </div>
+    <div class="page-hero-actions">
+        <a asp-action="Create" class="btn btn-primary">Thêm phim mới</a>
+    </div>
+</section>
+
+<section class="surface-card mb-4">
+    <form asp-action="Index" method="get" class="row g-3 align-items-end js-movie-filter-form">
+        <input type="hidden" name="Page" value="@Model.Filter.Page" />
+        <div class="col-lg-4">
+            <label class="form-label" for="movieSearch">Từ khóa</label>
+            <input id="movieSearch" name="Search" value="@Model.Filter.Search" class="form-control" placeholder="Tên phim hoặc mô tả..." />
+        </div>
+        <div class="col-md-4 col-lg-2">
+            <label class="form-label" for="movieGenre">Thể loại</label>
+            <select id="movieGenre" name="Genre" class="form-select js-auto-submit-filter">
+                <option value="">Tất cả</option>
+                @foreach (var genre in Model.Genres)
+                {
+                    <option value="@genre" selected="@(genre == Model.Filter.Genre)">@genre</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-4 col-lg-2">
+            <label class="form-label" for="movieStatus">Trạng thái</label>
+            <select id="movieStatus" name="Status" class="form-select js-auto-submit-filter">
+                <option value="all" selected="@(Model.Filter.Status == "all")">Tất cả</option>
+                <option value="active" selected="@(Model.Filter.Status == "active")">Đang áp dụng</option>
+                <option value="inactive" selected="@(Model.Filter.Status == "inactive")">Tạm ẩn</option>
+            </select>
+        </div>
+        <div class="col-md-4 col-lg-2">
+            <label class="form-label" for="pageSize">Số dòng</label>
+            <select id="pageSize" name="PageSize" class="form-select js-auto-submit-filter">
+                @foreach (var size in new[] { 6, 9, 12, 18 })
+                {
+                    <option value="@size" selected="@(size == Model.Filter.PageSize)">@size / trang</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-8 col-lg-2 d-flex gap-2">
+            <button type="submit" class="btn btn-primary flex-fill">Lọc</button>
+            <a asp-action="Index" class="btn btn-outline-light">Làm mới</a>
+        </div>
+    </form>
+</section>
+
+<div id="movie-table-container">
+    @await Html.PartialAsync("_MovieTable", Model)
+</div>

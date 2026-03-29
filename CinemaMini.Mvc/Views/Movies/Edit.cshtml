@@ -1,0 +1,15 @@
+@model MovieFormViewModel
+@{
+    ViewData["Title"] = "Cập nhật phim";
+    ViewData["FormTitle"] = "Cập nhật phim";
+    ViewData["FormSubtitle"] = "Chỉnh sửa thông tin, poster và trạng thái của bộ phim.";
+    ViewData["SubmitLabel"] = "Lưu cập nhật";
+}
+
+<form asp-action="Edit" method="post" enctype="multipart/form-data" class="js-movie-form">
+    <partial name="_Form" model="Model" />
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

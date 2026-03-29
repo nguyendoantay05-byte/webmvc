@@ -1,0 +1,115 @@
+@model AdminDashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard Admin";
+
+    var metrics = new[]
+    {
+        new { Label = "Phim", Value = Model.TotalMovies.ToString(), Description = "Tổng số phim trong hệ thống", Accent = "01" },
+        new { Label = "Phòng chiếu", Value = Model.TotalRooms.ToString(), Description = "Số phòng đang được quản lý", Accent = "02" },
+        new { Label = "Lịch chiếu", Value = Model.TotalShowtimes.ToString(), Description = "Toàn bộ suất chiếu đã tạo", Accent = "03" },
+        new { Label = "Vé đã bán", Value = Model.SoldTickets.ToString(), Description = "Tổng số vé đã được thanh toán", Accent = "04" },
+        new { Label = "Vé đã hủy", Value = Model.CancelledTickets.ToString(), Description = "Các vé đã hủy để hoàn ghế", Accent = "05" },
+        new { Label = "Nhân viên", Value = Model.TotalStaff.ToString(), Description = "Tài khoản nhân viên đang hoạt động", Accent = "06" },
+        new { Label = "Doanh thu hôm nay", Value = $"{Model.RevenueToday:N0} đ", Description = "Doanh thu ghi nhận trong ngày", Accent = "07" },
+    };
+
+    var moduleCards = new[]
+    {
+        new { Category = "Nội dung", Title = "Quản lý phim", Description = "Thêm, sửa, xóa phim và cập nhật ảnh nền.", Url = Url.Action("Index", "Movies") ?? "#" },
+        new { Category = "Vận hành", Title = "Phòng và ghế", Description = "Thiết lập phòng, sơ đồ ghế và ghế bảo trì.", Url = Url.Action("Index", "Rooms") ?? "#" },
+        new { Category = "Kế hoạch", Title = "Lịch chiếu", Description = "Tạo suất chiếu, giá vé và trạng thái bán vé.", Url = Url.Action("Index", "Showtimes") ?? "#" },
+        new { Category = "Nhân sự", Title = "Tài khoản nhân viên", Description = "Tạo tài khoản, khóa mở và kiểm soát nhân sự.", Url = Url.Action("Index", "StaffAccounts") ?? "#" },
+        new { Category = "Giao dịch", Title = "Danh sách vé", Description = "Tra cứu vé, hủy vé và theo dõi giao dịch.", Url = Url.Action("Index", "Tickets") ?? "#" },
+        new { Category = "Báo cáo", Title = "Thống kê", Description = "Xem doanh thu, vé bán và phim nổi bật.", Url = Url.Action("Index", "Reports") ?? "#" },
+        new { Category = "Giám sát", Title = "Nhật ký hoạt động", Description = "Theo dõi thao tác quản trị và biến động dữ liệu.", Url = Url.Action("Index", "ActivityLogs") ?? "#" },
+    };
+}
+
+<section class="dashboard-head">
+    <div class="dashboard-head-copy">
+        <h1 class="dashboard-title">Dashboard Admin</h1>
+    </div>
+    <div class="dashboard-head-profile">
+        <strong>admin</strong>
+        <span>@DateTime.Now.ToString("HH:mm dd/M/yy")</span>
+    </div>
+</section>
+
+<section class="dashboard-metrics">
+    @foreach (var metric in metrics)
+    {
+        <article class="dashboard-metric-card">
+            <div class="dashboard-metric-top">
+                <span class="dashboard-metric-label">@metric.Label</span>
+                <span class="dashboard-metric-accent">@metric.Accent</span>
+            </div>
+            <strong class="dashboard-metric-value">@metric.Value</strong>
+            <span class="dashboard-metric-note">@metric.Description</span>
+        </article>
+    }
+</section>
+
+<section class="dashboard-panel">
+    <div class="dashboard-panel-head">
+        <div>
+            <h2>Tác vụ nhanh</h2>
+        </div>
+    </div>
+
+    <div class="dashboard-action-grid">
+        @foreach (var card in moduleCards)
+        {
+            <a href="@card.Url" class="dashboard-action-card">
+                <div class="dashboard-action-card-head">
+                    <span class="dashboard-action-icon">@card.Category[0]</span>
+                    <span class="dashboard-action-meta">@card.Category</span>
+                </div>
+                <strong>@card.Title</strong>
+                <span>@card.Description</span>
+            </a>
+        }
+    </div>
+</section>
+
+<section class="dashboard-panel">
+    <div class="dashboard-panel-head">
+        <div>
+            <h2>Lịch chiếu gần nhất</h2>
+        </div>
+    </div>
+
+    @if (Model.RecentShowtimes.Count == 0)
+    {
+        <div class="empty-state">Chưa có lịch chiếu nào trong hệ thống.</div>
+    }
+    else
+    {
+        <div class="dashboard-table-wrap">
+            <table class="table dashboard-table align-middle">
+                <thead>
+                    <tr>
+                        <th>Phim</th>
+                        <th>Phòng</th>
+                        <th>Bắt đầu</th>
+                        <th>Giá vé</th>
+                        <th>Trạng thái</th>
+                        <th>Đã bán</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var showtime in Model.RecentShowtimes)
+                    {
+                        <tr>
+                            <td><strong>@showtime.MovieTitle</strong></td>
+                            <td>@showtime.RoomName</td>
+                            <td>@showtime.StartAt.ToString("HH:mm dd/M/yy")</td>
+                            <td>@($"{showtime.BasePrice:N0} đ")</td>
+                            <td><span class="dashboard-status-pill">@showtime.StatusText</span></td>
+                            <td>@showtime.SoldCount</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
