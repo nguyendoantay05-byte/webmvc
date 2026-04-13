@@ -22,6 +22,7 @@ builder.Services.AddControllersWithViews();
 builder.Logging.ClearProviders();
 builder.Logging.AddConsole();
 builder.Logging.AddDebug();
+builder.Services.Configure<AppStateStoreOptions>(builder.Configuration.GetSection("Persistence"));
 builder.Services.AddDataProtection()
     .PersistKeysToFileSystem(new DirectoryInfo(Path.Combine(appRoot, "App_Data", "keys")));
 builder.Services.Configure<RequestLocalizationOptions>(options =>
@@ -37,6 +38,50 @@ builder.Services.AddSession(options =>
     options.Cookie.HttpOnly = true;
     options.Cookie.IsEssential = true;
     options.IdleTimeout = TimeSpan.FromHours(8);
+});
+builder.Services.AddSingleton<IAppStateStore>(serviceProvider =>
+{
+    var environment = serviceProvider.GetRequiredService<IWebHostEnvironment>();
+    var options = serviceProvider.GetRequiredService<IOptions<AppStateStoreOptions>>().Value;
+
+    return options.Provider.Equals("MySql", StringComparison.OrdinalIgnoreCase)
+        ? new MySqlAppStateStore(environment, options, builder.Configuration.GetConnectionString("CinemaMiniMySql"))
+        : new JsonAppStateStore(environment, options);
+});
+builder.Services.AddSingleton<IMovieCatalogStore>(serviceProvider =>
+{
+    var options = serviceProvider.GetRequiredService<IOptions<AppStateStoreOptions>>().Value;
+    return options.Provider.Equals("MySql", StringComparison.OrdinalIgnoreCase)
+        ? new MySqlMovieCatalogStore(builder.Configuration.GetConnectionString("CinemaMiniMySql"))
+        : new DisabledMovieCatalogStore();
+});
+builder.Services.AddSingleton<IUserCatalogStore>(serviceProvider =>
+{
+    var options = serviceProvider.GetRequiredService<IOptions<AppStateStoreOptions>>().Value;
+    return options.Provider.Equals("MySql", StringComparison.OrdinalIgnoreCase)
+        ? new MySqlUserCatalogStore(builder.Configuration.GetConnectionString("CinemaMiniMySql"))
+        : new DisabledUserCatalogStore();
+});
+builder.Services.AddSingleton<IRoomCatalogStore>(serviceProvider =>
+{
+    var options = serviceProvider.GetRequiredService<IOptions<AppStateStoreOptions>>().Value;
+    return options.Provider.Equals("MySql", StringComparison.OrdinalIgnoreCase)
+        ? new MySqlRoomCatalogStore(builder.Configuration.GetConnectionString("CinemaMiniMySql"))
+        : new DisabledRoomCatalogStore();
+});
+builder.Services.AddSingleton<IShowtimeCatalogStore>(serviceProvider =>
+{
+    var options = serviceProvider.GetRequiredService<IOptions<AppStateStoreOptions>>().Value;
+    return options.Provider.Equals("MySql", StringComparison.OrdinalIgnoreCase)
+        ? new MySqlShowtimeCatalogStore(builder.Configuration.GetConnectionString("CinemaMiniMySql"))
+        : new DisabledShowtimeCatalogStore();
+});
+builder.Services.AddSingleton<ITicketCatalogStore>(serviceProvider =>
+{
+    var options = serviceProvider.GetRequiredService<IOptions<AppStateStoreOptions>>().Value;
+    return options.Provider.Equals("MySql", StringComparison.OrdinalIgnoreCase)
+        ? new MySqlTicketCatalogStore(builder.Configuration.GetConnectionString("CinemaMiniMySql"))
+        : new DisabledTicketCatalogStore();
 });
 builder.Services.AddSingleton<CinemaStore>();
 

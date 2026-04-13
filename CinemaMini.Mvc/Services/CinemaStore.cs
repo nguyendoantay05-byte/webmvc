@@ -1,5 +1,4 @@
 ﻿using System.Text;
-using System.Text.Json;
 using CinemaMini.Mvc.Models;
 using CinemaMini.Mvc.ViewModels;
 using Microsoft.AspNetCore.Identity;
@@ -89,18 +88,27 @@ public sealed class CinemaStore
     ];
     private readonly object _sync = new();
     private readonly PasswordHasher<UserAccount> _passwordHasher = new();
-    private readonly string _stateFilePath;
-    private readonly JsonSerializerOptions _jsonOptions = new()
-    {
-        PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
-        WriteIndented = true,
-    };
+    private readonly IAppStateStore _appStateStore;
+    private readonly IUserCatalogStore _userCatalogStore;
+    private readonly IMovieCatalogStore _movieCatalogStore;
+    private readonly IRoomCatalogStore _roomCatalogStore;
+    private readonly IShowtimeCatalogStore _showtimeCatalogStore;
+    private readonly ITicketCatalogStore _ticketCatalogStore;
 
-    public CinemaStore(IWebHostEnvironment environment)
+    public CinemaStore(
+        IAppStateStore appStateStore,
+        IUserCatalogStore userCatalogStore,
+        IMovieCatalogStore movieCatalogStore,
+        IRoomCatalogStore roomCatalogStore,
+        IShowtimeCatalogStore showtimeCatalogStore,
+        ITicketCatalogStore ticketCatalogStore)
     {
-        var dataDirectory = Path.Combine(environment.ContentRootPath, "App_Data");
-        Directory.CreateDirectory(dataDirectory);
-        _stateFilePath = Path.Combine(dataDirectory, "cinema-mvc-state.json");
+        _appStateStore = appStateStore;
+        _userCatalogStore = userCatalogStore;
+        _movieCatalogStore = movieCatalogStore;
+        _roomCatalogStore = roomCatalogStore;
+        _showtimeCatalogStore = showtimeCatalogStore;
+        _ticketCatalogStore = ticketCatalogStore;
         EnsureSeedData();
     }
 
@@ -389,6 +397,7 @@ public sealed class CinemaStore
                 $"Đã bán {createdCodes.Count} vé cho lịch chiếu {DescribeShowtimeLabel(state, showtime)}: {string.Join(", ", createdCodes)}.",
                 currentUser.FullName);
             SaveStateUnsafe(state);
+            SyncTicketsUnsafe(state);
             return (true, null, createdCodes);
         }
     }
@@ -484,6 +493,7 @@ public sealed class CinemaStore
             ticket.Status = TicketStatus.Cancelled;
             AddLogUnsafe(state, "Vé", "Hủy vé", $"Nhân viên đã hủy vé {ticket.TicketCode}.", currentUser.FullName);
             SaveStateUnsafe(state);
+            SyncTicketsUnsafe(state);
             return (true, null);
         }
     }
@@ -531,7 +541,8 @@ public sealed class CinemaStore
         lock (_sync)
         {
             var state = LoadStateUnsafe();
-            var query = state.Movies.AsEnumerable();
+            var movies = LoadMoviesUnsafe(state);
+            var query = movies.AsEnumerable();
 
             if (!string.IsNullOrWhiteSpace(filter.Search))
             {
@@ -576,7 +587,7 @@ public sealed class CinemaStore
                     PageSize = pageSize,
                 },
                 Movies = items,
-                Genres = state.Movies
+                Genres = movies
                     .Select(movie => movie.Genre)
                     .Where(genre => !string.IsNullOrWhiteSpace(genre))
                     .Distinct(StringComparer.OrdinalIgnoreCase)
@@ -597,7 +608,8 @@ public sealed class CinemaStore
     {
         lock (_sync)
         {
-            return LoadStateUnsafe().Movies.FirstOrDefault(movie => movie.Id == id);
+            var state = LoadStateUnsafe();
+            return LoadMoviesUnsafe(state).FirstOrDefault(movie => movie.Id == id);
         }
     }
 
@@ -606,6 +618,9 @@ public sealed class CinemaStore
         lock (_sync)
         {
             var state = LoadStateUnsafe();
+            state.Movies = LoadMoviesUnsafe(state);
+            var nextIdChanged = false;
+            RefreshNextIdsUnsafe(state, ref nextIdChanged);
             var now = DateTime.UtcNow;
             var movie = new Movie
             {
@@ -623,6 +638,7 @@ public sealed class CinemaStore
             state.Movies.Add(movie);
             AddLogUnsafe(state, "Phim", "Thêm", $"Đã thêm phim {movie.Title}.", actorName);
             SaveStateUnsafe(state);
+            SyncMoviesUnsafe(state);
             return movie;
         }
     }
@@ -632,6 +648,7 @@ public sealed class CinemaStore
         lock (_sync)
         {
             var state = LoadStateUnsafe();
+            state.Movies = LoadMoviesUnsafe(state);
             var movie = state.Movies.FirstOrDefault(item => item.Id == id);
             if (movie is null)
             {
@@ -648,6 +665,7 @@ public sealed class CinemaStore
 
             AddLogUnsafe(state, "Phim", "Cập nhật", $"Đã cập nhật phim {movie.Title}.", actorName);
             SaveStateUnsafe(state);
+            SyncMoviesUnsafe(state);
             return true;
         }
     }
@@ -657,6 +675,7 @@ public sealed class CinemaStore
         lock (_sync)
         {
             var state = LoadStateUnsafe();
+            state.Movies = LoadMoviesUnsafe(state);
             var movie = state.Movies.FirstOrDefault(item => item.Id == id);
             if (movie is null)
             {
@@ -673,6 +692,7 @@ public sealed class CinemaStore
 
             AddLogUnsafe(state, "Phim", "Cập nhật API", $"REST API đã cập nhật phim {movie.Title}.", actorName);
             SaveStateUnsafe(state);
+            SyncMoviesUnsafe(state);
             return true;
         }
     }
@@ -682,6 +702,9 @@ public sealed class CinemaStore
         lock (_sync)
         {
             var state = LoadStateUnsafe();
+            state.Movies = LoadMoviesUnsafe(state);
+            var nextIdChanged = false;
+            RefreshNextIdsUnsafe(state, ref nextIdChanged);
             var now = DateTime.UtcNow;
             var movie = new Movie
             {
@@ -699,6 +722,7 @@ public sealed class CinemaStore
             state.Movies.Add(movie);
             AddLogUnsafe(state, "Phim", "Thêm API", $"REST API đã thêm phim {movie.Title}.", actorName);
             SaveStateUnsafe(state);
+            SyncMoviesUnsafe(state);
             return movie;
         }
     }
@@ -708,6 +732,7 @@ public sealed class CinemaStore
         lock (_sync)
         {
             var state = LoadStateUnsafe();
+            state.Movies = LoadMoviesUnsafe(state);
             var movie = state.Movies.FirstOrDefault(item => item.Id == id);
             if (movie is null)
             {
@@ -725,6 +750,9 @@ public sealed class CinemaStore
 
             AddLogUnsafe(state, "Phim", "Xóa", $"Đã xóa phim {movie.Title}.", actorName);
             SaveStateUnsafe(state);
+            SyncTicketsUnsafe(state);
+            SyncShowtimesUnsafe(state);
+            SyncMoviesUnsafe(state);
             return true;
         }
     }
@@ -767,7 +795,8 @@ public sealed class CinemaStore
     {
         lock (_sync)
         {
-            return LoadStateUnsafe().Rooms.FirstOrDefault(room => room.Id == id);
+            var state = LoadStateUnsafe();
+            return LoadRoomsUnsafe(state).FirstOrDefault(room => room.Id == id);
         }
     }
 
@@ -776,6 +805,9 @@ public sealed class CinemaStore
         lock (_sync)
         {
             var state = LoadStateUnsafe();
+            state.Rooms = LoadRoomsUnsafe(state);
+            var nextIdChanged = false;
+            RefreshNextIdsUnsafe(state, ref nextIdChanged);
             var now = DateTime.UtcNow;
             var room = new Room
             {
@@ -792,6 +824,7 @@ public sealed class CinemaStore
             state.Rooms.Add(room);
             AddLogUnsafe(state, "Phòng", "Thêm", $"Đã thêm phòng {room.Name}.", actorName);
             SaveStateUnsafe(state);
+            SyncRoomsUnsafe(state);
             return room;
         }
     }
@@ -801,6 +834,7 @@ public sealed class CinemaStore
         lock (_sync)
         {
             var state = LoadStateUnsafe();
+            state.Rooms = LoadRoomsUnsafe(state);
             var room = state.Rooms.FirstOrDefault(item => item.Id == id);
             if (room is null)
             {
@@ -822,6 +856,7 @@ public sealed class CinemaStore
 
             AddLogUnsafe(state, "Phòng", "Cập nhật", $"Đã cập nhật phòng {room.Name}.", actorName);
             SaveStateUnsafe(state);
+            SyncRoomsUnsafe(state);
             return (true, null);
         }
     }
@@ -831,6 +866,7 @@ public sealed class CinemaStore
         lock (_sync)
         {
             var state = LoadStateUnsafe();
+            state.Rooms = LoadRoomsUnsafe(state);
             var room = state.Rooms.FirstOrDefault(item => item.Id == id);
             if (room is null)
             {
@@ -845,6 +881,7 @@ public sealed class CinemaStore
             state.Rooms.Remove(room);
             AddLogUnsafe(state, "Phòng", "Xóa", $"Đã xóa phòng {room.Name}.", actorName);
             SaveStateUnsafe(state);
+            SyncRoomsUnsafe(state);
             return (true, null);
         }
     }
@@ -913,7 +950,8 @@ public sealed class CinemaStore
     {
         lock (_sync)
         {
-            return LoadStateUnsafe().Showtimes.FirstOrDefault(showtime => showtime.Id == id);
+            var state = LoadStateUnsafe();
+            return state.Showtimes.FirstOrDefault(showtime => showtime.Id == id);
         }
     }
 
@@ -955,6 +993,8 @@ public sealed class CinemaStore
         lock (_sync)
         {
             var state = LoadStateUnsafe();
+            var nextIdChanged = false;
+            RefreshNextIdsUnsafe(state, ref nextIdChanged);
             var validation = ValidateShowtimeUnsafe(state, form, null, null);
             if (!validation.Success)
             {
@@ -976,6 +1016,7 @@ public sealed class CinemaStore
             state.Showtimes.Add(showtime);
             AddLogUnsafe(state, "Lịch chiếu", "Thêm", $"Đã tạo lịch chiếu {DescribeShowtimeLabel(state, showtime)}.", actorName);
             SaveStateUnsafe(state);
+            SyncShowtimesUnsafe(state);
             return (true, null);
         }
     }
@@ -1019,6 +1060,7 @@ public sealed class CinemaStore
 
             AddLogUnsafe(state, "Lịch chiếu", "Cập nhật", $"Đã cập nhật lịch chiếu {DescribeShowtimeLabel(state, showtime)}.", actorName);
             SaveStateUnsafe(state);
+            SyncShowtimesUnsafe(state);
             return (true, null);
         }
     }
@@ -1038,6 +1080,8 @@ public sealed class CinemaStore
             state.Showtimes.Remove(showtime);
             AddLogUnsafe(state, "Lịch chiếu", "Xóa", $"Đã xóa lịch chiếu {DescribeShowtimeLabel(state, showtime)}.", actorName);
             SaveStateUnsafe(state);
+            SyncTicketsUnsafe(state);
+            SyncShowtimesUnsafe(state);
             return (true, null);
         }
     }
@@ -1096,6 +1140,7 @@ public sealed class CinemaStore
             state.Users.Add(user);
             AddLogUnsafe(state, "Nhân sự", "Thêm", $"Đã tạo tài khoản nhân viên {user.Username}.", actorName);
             SaveStateUnsafe(state);
+            SyncUsersUnsafe(state);
             return (true, null);
         }
     }
@@ -1129,6 +1174,7 @@ public sealed class CinemaStore
 
             AddLogUnsafe(state, "Nhân sự", "Cập nhật", $"Đã cập nhật tài khoản nhân viên {user.Username}.", actorName);
             SaveStateUnsafe(state);
+            SyncUsersUnsafe(state);
             return (true, null);
         }
     }
@@ -1152,6 +1198,7 @@ public sealed class CinemaStore
                 $"{(user.IsActive ? "Đã mở khóa" : "Đã khóa")} tài khoản nhân viên {user.Username}.",
                 actorName);
             SaveStateUnsafe(state);
+            SyncUsersUnsafe(state);
             return true;
         }
     }
@@ -1253,6 +1300,7 @@ public sealed class CinemaStore
             ticket.Status = TicketStatus.Cancelled;
             AddLogUnsafe(state, "Vé", "Hủy", $"Đã hủy vé {ticket.TicketCode}.", actorName);
             SaveStateUnsafe(state);
+            SyncTicketsUnsafe(state);
             return (true, null);
         }
     }
@@ -1463,17 +1511,23 @@ public sealed class CinemaStore
     {
         lock (_sync)
         {
-            if (!File.Exists(_stateFilePath))
+            var state = _appStateStore.Load();
+            if (state is null)
             {
-                SaveStateUnsafe(CreateSeedState());
-                return;
+                state = CreateSeedState();
+                SaveStateUnsafe(state);
             }
 
-            var state = LoadStateUnsafe();
             if (NormalizeStateUnsafe(state))
             {
                 SaveStateUnsafe(state);
             }
+
+            SyncUsersUnsafe(state);
+            SyncMoviesUnsafe(state);
+            SyncRoomsUnsafe(state);
+            SyncShowtimesUnsafe(state);
+            SyncTicketsUnsafe(state);
         }
     }
 
@@ -2334,30 +2388,157 @@ public sealed class CinemaStore
         return code;
     }
 
-    private AppState LoadStateUnsafe()
+    private List<Movie> LoadMoviesUnsafe(AppState state)
     {
-        if (!File.Exists(_stateFilePath))
+        if (!_movieCatalogStore.IsEnabled)
         {
-            return CreateSeedState();
+            return state.Movies;
         }
 
-        try
+        var movies = _movieCatalogStore.GetAll().ToList();
+        if (movies.Count == 0)
         {
-            var json = File.ReadAllText(_stateFilePath, Encoding.UTF8);
-            return JsonSerializer.Deserialize<AppState>(json, _jsonOptions) ?? CreateSeedState();
+            _movieCatalogStore.Sync(state.Movies);
+            return state.Movies;
         }
-        catch
+
+        return movies;
+    }
+
+    private void SyncMoviesUnsafe(AppState state)
+    {
+        if (!_movieCatalogStore.IsEnabled)
         {
-            return CreateSeedState();
+            return;
         }
+
+        _movieCatalogStore.Sync(state.Movies);
+    }
+
+    private List<UserAccount> LoadUsersUnsafe(AppState state)
+    {
+        if (!_userCatalogStore.IsEnabled)
+        {
+            return state.Users;
+        }
+
+        var users = _userCatalogStore.GetAll().ToList();
+        if (users.Count == 0)
+        {
+            _userCatalogStore.Sync(state.Users);
+            return state.Users;
+        }
+
+        return users;
+    }
+
+    private void SyncUsersUnsafe(AppState state)
+    {
+        if (!_userCatalogStore.IsEnabled)
+        {
+            return;
+        }
+
+        _userCatalogStore.Sync(state.Users);
+    }
+
+    private List<Room> LoadRoomsUnsafe(AppState state)
+    {
+        if (!_roomCatalogStore.IsEnabled)
+        {
+            return state.Rooms;
+        }
+
+        var rooms = _roomCatalogStore.GetAll().ToList();
+        if (rooms.Count == 0)
+        {
+            _roomCatalogStore.Sync(state.Rooms);
+            return state.Rooms;
+        }
+
+        return rooms;
+    }
+
+    private void SyncRoomsUnsafe(AppState state)
+    {
+        if (!_roomCatalogStore.IsEnabled)
+        {
+            return;
+        }
+
+        _roomCatalogStore.Sync(state.Rooms);
+    }
+
+    private List<Showtime> LoadShowtimesUnsafe(AppState state)
+    {
+        if (!_showtimeCatalogStore.IsEnabled)
+        {
+            return state.Showtimes;
+        }
+
+        var showtimes = _showtimeCatalogStore.GetAll().ToList();
+        if (showtimes.Count == 0)
+        {
+            _showtimeCatalogStore.Sync(state.Showtimes);
+            return state.Showtimes;
+        }
+
+        return showtimes;
+    }
+
+    private void SyncShowtimesUnsafe(AppState state)
+    {
+        if (!_showtimeCatalogStore.IsEnabled)
+        {
+            return;
+        }
+
+        _showtimeCatalogStore.Sync(state.Showtimes);
+    }
+
+    private List<Ticket> LoadTicketsUnsafe(AppState state)
+    {
+        if (!_ticketCatalogStore.IsEnabled)
+        {
+            return state.Tickets;
+        }
+
+        var tickets = _ticketCatalogStore.GetAll().ToList();
+        if (tickets.Count == 0)
+        {
+            _ticketCatalogStore.Sync(state);
+            return state.Tickets;
+        }
+
+        return tickets;
+    }
+
+    private void SyncTicketsUnsafe(AppState state)
+    {
+        if (!_ticketCatalogStore.IsEnabled)
+        {
+            return;
+        }
+
+        _ticketCatalogStore.Sync(state);
+    }
+
+    private AppState LoadStateUnsafe()
+    {
+        var state = _appStateStore.Load() ?? CreateSeedState();
+        state.Users = LoadUsersUnsafe(state);
+        state.Movies = LoadMoviesUnsafe(state);
+        state.Rooms = LoadRoomsUnsafe(state);
+        state.Showtimes = LoadShowtimesUnsafe(state);
+        state.Tickets = LoadTicketsUnsafe(state);
+        var nextIdChanged = false;
+        RefreshNextIdsUnsafe(state, ref nextIdChanged);
+        return state;
     }
 
     private void SaveStateUnsafe(AppState state)
     {
-        File.WriteAllText(
-            _stateFilePath,
-            JsonSerializer.Serialize(state, _jsonOptions),
-            new UTF8Encoding(false));
+        _appStateStore.Save(state);
     }
 }
 
